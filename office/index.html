@@ -121,8 +121,18 @@ button{cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
 
 /* lower panels */
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media (max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+/* the office view with the roll call beside it on big screens; the note box runs full width underneath */
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.note-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.note-main{display:grid;gap:14px;min-width:0}
+@media (min-width:1000px){.note-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+@media (min-width:700px) and (max-width:1399px){.side .roll{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
+@media (min-width:1400px){
+  .wrap{max-width:1720px}
+  .view{grid-template-columns:minmax(0,1fr) 340px}
+  .side{position:relative;min-height:0}
+  .side > .panel{position:absolute;inset:0;overflow:auto}
+}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;display:grid;gap:14px;align-content:start;min-width:0}
 .panel p.hint{margin:0;font-size:13px;color:var(--muted)}
 .compose{display:grid;gap:10px}
@@ -206,59 +216,66 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
       <span class="live" id="live"><span class="dot"></span><span id="liveText">Connecting…</span></span>
       <button class="btn sm" id="alertsBtn" type="button" hidden>Turn on alerts</button>
       <button class="btn sm" id="installBtn" type="button" hidden>Install as app</button>
+      <span id="installMsg" role="status" style="font-size:12px"></span>
     </div>
   </header>
 
-  <div class="stage">
-    <aside class="party" id="party" aria-label="The team">
-      <div class="party-head"><span class="ttl">TEAM</span><span class="cnt" id="partyCount">0/7</span><button type="button" id="partyToggle" aria-expanded="true" aria-label="Collapse the team list">‹</button></div>
-      <ul id="partyList"></ul>
-    </aside>
-    <div class="scene-wrap">
-      <svg id="scene" viewBox="0 0 1000 720" role="img" aria-label="Pixel miniature of the Loaf / Agents office. Tap a person to see what they are doing.">
-        <defs>
-          <pattern id="wood" width="64" height="32" patternUnits="userSpaceOnUse">
-            <rect width="64" height="32" fill="#E6B783"/><rect y="16" width="64" height="16" fill="#E0AE78"/>
-            <rect width="64" height="2" fill="#F0C796"/><rect y="16" width="64" height="2" fill="#EBBE8A"/>
-            <rect y="14" width="64" height="2" fill="#C98F5A"/><rect y="30" width="64" height="2" fill="#C98F5A"/>
-            <rect x="40" width="2" height="16" fill="#C98F5A"/><rect x="10" y="16" width="2" height="16" fill="#C98F5A"/>
-          </pattern>
-          <pattern id="brick" width="32" height="16" patternUnits="userSpaceOnUse">
-            <rect width="32" height="16" fill="#D9D0C4"/>
-            <rect x="1" y="1" width="30" height="6" fill="#F2EDE6"/>
-            <rect x="0" y="9" width="15" height="6" fill="#EEE8DF"/><rect x="17" y="9" width="15" height="6" fill="#EEE8DF"/>
-          </pattern>
-        </defs>
-        <g id="room"></g>
-        <g id="desks"></g>
-        <g id="tray"></g>
-        <g id="actors"></g>
-      </svg>
+  <div class="view">
+    <div class="stage">
+      <aside class="party" id="party" aria-label="The team">
+        <div class="party-head"><span class="ttl">TEAM</span><span class="cnt" id="partyCount">0/7</span><button type="button" id="partyToggle" aria-expanded="true" aria-label="Collapse the team list">‹</button></div>
+        <ul id="partyList"></ul>
+      </aside>
+      <div class="scene-wrap">
+        <svg id="scene" viewBox="0 0 1000 720" role="img" aria-label="Pixel miniature of the Loaf / Agents office. Tap a person to see what they are doing.">
+          <defs>
+            <pattern id="wood" width="64" height="32" patternUnits="userSpaceOnUse">
+              <rect width="64" height="32" fill="#E6B783"/><rect y="16" width="64" height="16" fill="#E0AE78"/>
+              <rect width="64" height="2" fill="#F0C796"/><rect y="16" width="64" height="2" fill="#EBBE8A"/>
+              <rect y="14" width="64" height="2" fill="#C98F5A"/><rect y="30" width="64" height="2" fill="#C98F5A"/>
+              <rect x="40" width="2" height="16" fill="#C98F5A"/><rect x="10" y="16" width="2" height="16" fill="#C98F5A"/>
+            </pattern>
+            <pattern id="brick" width="32" height="16" patternUnits="userSpaceOnUse">
+              <rect width="32" height="16" fill="#D9D0C4"/>
+              <rect x="1" y="1" width="30" height="6" fill="#F2EDE6"/>
+              <rect x="0" y="9" width="15" height="6" fill="#EEE8DF"/><rect x="17" y="9" width="15" height="6" fill="#EEE8DF"/>
+            </pattern>
+          </defs>
+          <g id="room"></g>
+          <g id="desks"></g>
+          <g id="tray"></g>
+          <g id="actors"></g>
+        </svg>
+      </div>
     </div>
+    <aside class="side">
+        <section class="panel" aria-label="Who is doing what">
+          <div><div class="eyebrow">Roll call</div><h2 style="margin-top:6px">Who's doing what</h2></div>
+          <ul class="roll" id="roll"></ul>
+        </section>
+    </aside>
   </div>
 
-  <div class="duo">
-    <section class="panel" aria-label="Leave a note for the Manager">
+    <section class="panel note-panel" aria-label="Leave a note for the Manager">
       <div><div class="eyebrow">For the Manager</div><h2 style="margin-top:6px">Leave a note</h2></div>
-      <p class="hint">A new request, a change, or a rerun, with any files the team needs: photos, logos, PDFs, decks, briefs, short clips. The Manager picks up unread notes at the start of each session. To talk back and forth, open this project's session in the Claude app.</p>
-      <form class="compose" id="compose">
-        <label class="eyebrow" for="noteText">Your note</label>
-        <textarea id="noteText" placeholder="e.g. Diwan offer for next week: rice 5kg, sunflower oil, dates. Same warm look as last time."></textarea>
-        <div class="chips" id="composeChips"></div>
-        <div class="row">
-          <select id="noteJob" aria-label="About which job"><option value="">New request</option></select>
-          <span id="attachSlot"></span>
-          <button class="btn" id="sendBtn" type="submit">Send to Manager</button>
-          <span id="sendMsg" class="eyebrow" role="status"></span>
-        </div>
-      </form>
-      <ul class="list" id="sent"></ul>
+      <div class="note-grid">
+      <div class="note-main">
+        <p class="hint">A new request, a change, or a rerun, with any files the team needs: photos, logos, PDFs, decks, briefs, short clips. The Manager picks up unread notes at the start of each session. To talk back and forth, open this project's session in the Claude app.</p>
+        <form class="compose" id="compose">
+          <label class="eyebrow" for="noteText">Your note</label>
+          <textarea id="noteText" placeholder="e.g. Diwan offer for next week: rice 5kg, sunflower oil, dates. Same warm look as last time."></textarea>
+          <div class="chips" id="composeChips"></div>
+          <div class="row">
+            <select id="noteJob" aria-label="About which job"><option value="">New request</option></select>
+            <span id="attachSlot"></span>
+            <button class="btn" id="sendBtn" type="submit">Send to Manager</button>
+            <span id="sendMsg" class="eyebrow" role="status"></span>
+          </div>
+        </form>
+      </div>
+        <ul class="list" id="sent"></ul>
+      </div>
     </section>
-    <section class="panel" aria-label="Who is doing what">
-      <div><div class="eyebrow">Roll call</div><h2 style="margin-top:6px">Who's doing what</h2></div>
-      <ul class="roll" id="roll"></ul>
-    </section>
-  </div>
 
   <section style="display:grid;gap:14px" aria-label="Job board">
     <div class="board-head">
@@ -1171,7 +1188,17 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
       try {
         if (await d.install.state() === 'available') {
           const b = document.getElementById('installBtn'); b.hidden = false;
-          b.onclick = () => d.install.request().then(r => { if (r === 'installed') b.hidden = true; }).catch(() => {});
+          const say = t => { document.getElementById('installMsg').textContent = t; };
+          b.onclick = () => {
+            let p; try { p = d.install.request(); } catch (e) { say('Couldn’t start the install (' + String(e && e.message || e).slice(0, 60) + '). Try ⋯ → Install as app.'); return; }
+            say('Asking Claude to install…');
+            p.then(r => {
+              if (r === 'installed') { b.hidden = true; say('Installing. Look for “Loaf / Agents Office” in the Start menu.'); }
+              else if (r === 'cancelled') say('Install cancelled.');
+              else if (r === 'unavailable') say('Install isn’t offered in this window. In the Claude desktop app, open this office and use ⋯ → Install as app.');
+              else say('Install failed. Try ⋯ → Install as app in the Claude desktop app.');
+            }).catch(e => say('Install didn’t start (' + String(e && e.message || e).slice(0, 60) + '). Try ⋯ → Install as app.'));
+          };
         }
       } catch (_) {}
       return;
