@@ -1,7 +1,7 @@
 <title>Loaf / Agents Office</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@300;400;500;600&family=Pixelify+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: a live miniature of the studio, seen from above. The scene comes first, then your note box and the roll call, then the job board in Loaf's four steps. */
 :root{
@@ -14,6 +14,7 @@
   --ok:#2F7D4F; --ok-bg:#E3F1E7; --warn-bg:#FDEBC8; --alert:#B4400A; --alert-bg:#FCE3D3; --busy:#15616D; --busy-bg:#D8ECEE;
   --display:'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif;
   --text:'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --pixel:'Pixelify Sans', ui-monospace, 'Cascadia Mono', monospace;
   --r-card:16px; --r-pill:999px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -55,31 +56,68 @@ button{cursor:pointer}
 .live.on .dot{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
 .live.off .dot{background:var(--alert)}
 
-/* the scene */
-.scene-wrap{background:var(--panel);border-radius:22px;padding:10px;overflow-x:auto}
-#scene{display:block;width:100%;min-width:720px;height:auto}
-#scene text{font-family:var(--text)}
-.lbl{font-size:13px;font-weight:600;letter-spacing:.12em;fill:var(--muted)}
-.plate{font-size:13px;font-weight:500;fill:var(--muted)}
-.tag{font-size:14px;font-weight:600;fill:var(--fg);paint-order:stroke;stroke:var(--tag-halo);stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
-.actor{cursor:pointer}
-.actor:hover .tag{fill:var(--orange)}
-.actor.walking .bob{animation:bob .32s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-.typing circle{animation:blink 1.2s infinite}
-.typing circle:nth-child(2){animation-delay:.2s}.typing circle:nth-child(3){animation-delay:.4s}
+/* the scene: a pixel-art miniature of the office, with the team list beside it */
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:#1E1915;border-radius:22px;padding:10px}
+.scene-wrap{overflow-x:auto;border-radius:14px;min-width:0}
+#scene{display:block;width:100%;min-width:760px;height:auto;background:#EDE7DD}
+#scene text{font-family:var(--pixel)}
+.px{shape-rendering:crispEdges}
+.plaque rect{fill:#F4EBDD;stroke:#5B4C40;stroke-width:2}
+.plaque text{font-size:12px;letter-spacing:.08em;fill:#3A2F27;text-anchor:middle}
+.tagbox{fill:#FFFDF8;stroke:#2B2420;stroke-width:1.5}
+.tagtxt{font-size:11px;fill:#211A15;text-anchor:middle}
+.actor{cursor:pointer;outline:none}
+.actor:hover .tagbox,.actor:focus-visible .tagbox{fill:#FDE3CC;stroke:#F66C0C}
+.actor .f-b{display:none}
+.actor.walking .bob{animation:bob .3s steps(2) infinite alternate}
+.actor.walking .f-a{animation:legA .36s steps(1) infinite}
+.actor.walking .f-b{display:inline;animation:legB .36s steps(1) infinite}
+@keyframes legA{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes legB{0%{visibility:hidden}50%{visibility:visible}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.bubbox{fill:#FFFFFF;stroke:#2B2420;stroke-width:1.5}
+.bubtxt{font-size:11px;fill:#211A15;text-anchor:middle}
+.bub.blocked .bubbox{fill:#FCE3D3;stroke:#B4400A}
+.bub.done .bubbox{fill:#E3F1E7;stroke:#2F7D4F}
+.typing rect{animation:blink 1.2s steps(2) infinite}
+.typing rect:nth-child(2){animation-delay:.2s}.typing rect:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
-.laptop .scr{fill:var(--laptop);transition:fill .4s}
-.laptop.on .scr{fill:var(--screen-on)}
-.laptop.on .glow{animation:glow 1.6s ease-in-out infinite}
+.laptop .scr{fill:#27323D;transition:fill .4s}
+.laptop.on .scr{fill:#7FD3E6}
 .laptop .glow{opacity:0}
-@keyframes glow{50%{opacity:.9}0%,100%{opacity:.35}}
-.steam path{opacity:0}
-.coffee-on .steam path{animation:rise 2.4s ease-out infinite}
-.coffee-on .steam path:nth-child(2){animation-delay:1.2s}
-@keyframes rise{0%{opacity:0;transform:translateY(3px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-9px)}}
-.hot{cursor:pointer}
-.hot:hover rect.card{stroke:var(--orange)}
+.laptop.on .glow{animation:glow 1.6s steps(3) infinite}
+@keyframes glow{50%{opacity:.95}0%,100%{opacity:.4}}
+.steam rect{opacity:0}
+.coffee-on .steam rect{animation:rise 2.4s steps(6) infinite}
+.coffee-on .steam rect:nth-child(2){animation-delay:1.2s}
+@keyframes rise{0%{opacity:0;transform:translateY(3px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-12px)}}
+.neon{animation:flick 7s steps(1) infinite}
+@keyframes flick{0%,91%,100%{opacity:1}92%{opacity:.5}93%{opacity:1}95%{opacity:.7}96%{opacity:1}}
+.hot{cursor:pointer;outline:none}
+.hot:hover .card,.hot:focus-visible .card{stroke:#F66C0C}
+.party{width:188px;background:#FFFDF8;border:2px solid #2B2420;border-radius:10px;padding:8px;display:grid;gap:8px;font-family:var(--pixel);color:#211A15;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.party-head{display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.1em}
+.party-head .cnt{margin-left:auto;background:#211A15;color:#FAF5EE;border-radius:4px;padding:0 6px;font-size:12px}
+.party-head button{border:2px solid #2B2420;background:#F4EBDD;border-radius:6px;width:28px;height:28px;line-height:1;font:600 16px/1 var(--pixel);padding:0;color:#211A15}
+.party ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.party li button{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;background:#F4EBDD;border:2px solid #5B4C40;border-radius:8px;padding:4px 6px;font-family:var(--pixel);color:#211A15;position:relative}
+.party li button:hover,.party li button:focus-visible{border-color:#F66C0C}
+.party li button.busy{background:#E1F0F2;border-color:#15616D}
+.party .av{grid-row:1 / 3;width:38px;height:38px;border:2px solid #5B4C40;border-radius:6px;background:#E9DCC8;display:block;shape-rendering:crispEdges}
+.party .nm{font-size:14px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party .chip-s{justify-self:start;font-size:10px;letter-spacing:.08em;border-radius:4px;padding:1px 5px;line-height:1.35;color:#FAF5EE;background:#8A7F76}
+.chip-s.working{background:#15616D}.chip-s.done{background:#2F7D4F}.chip-s.blocked{background:#B4400A}.chip-s.waiting{background:#A06E0E}
+.party.min{width:auto}
+.party.min .nm,.party.min .chip-s,.party.min .ttl,.party.min .cnt{display:none}
+.party.min li button{grid-template-columns:38px;padding:3px}
+.party.min .av{grid-row:auto}
+.party.min li button::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:2px;border:1.5px solid #2B2420;background:var(--dotc,#B9AC9F)}
+@media (max-width:640px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .party{width:auto}
+  .party ul{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .party.min ul{grid-template-columns:repeat(auto-fill,48px)}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important}}
 
 /* lower panels */
@@ -171,96 +209,32 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
     </div>
   </header>
 
-  <div class="scene-wrap">
-    <svg id="scene" viewBox="0 0 1000 700" role="img" aria-label="Miniature of the Loaf / Agents office. Tap a person to see what they are doing.">
-      <defs>
-        <pattern id="boards" width="1000" height="34" patternUnits="userSpaceOnUse"><rect width="1000" height="34" fill="var(--floor)"/><path d="M0 33.5H1000" stroke="var(--floor-line)" stroke-width="1.5"/></pattern>
-        <pattern id="tiles" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="var(--tile)"/><path d="M29.5 0V30M0 29.5H30" stroke="var(--tile-line)"/></pattern>
-      </defs>
-
-      <!-- floors -->
-      <rect x="10" y="10" width="980" height="680" rx="18" fill="url(#boards)"/>
-      <rect x="15" y="15" width="365" height="255" fill="var(--room)"/>
-      <rect x="620" y="15" width="365" height="255" fill="var(--room)"/>
-      <rect x="380" y="15" width="240" height="255" fill="url(#tiles)"/>
-      <rect x="30" y="292" width="940" height="46" rx="23" fill="var(--rug)"/>
-      <text x="500" y="320" text-anchor="middle" class="lbl" style="letter-spacing:.5em;font-size:12px">MIX · KNEAD · RISE · BAKE</text>
-
-      <!-- windows (tinted by Beirut time) -->
-      <g id="windows" fill="var(--window)">
-        <rect x="60" y="6" width="120" height="9" rx="3"/><rect x="200" y="6" width="120" height="9" rx="3"/>
-        <rect x="680" y="6" width="120" height="9" rx="3"/><rect x="820" y="6" width="120" height="9" rx="3"/>
-        <rect x="6" y="420" width="9" height="160" rx="3"/><rect x="985" y="300" width="9" height="40" rx="3"/>
-      </g>
-
-      <!-- MIX ROOM (meeting) -->
-      <text x="32" y="44" class="lbl">MIX ROOM</text>
-      <g fill="var(--chair)">
-        <circle cx="60" cy="140" r="15"/>
-        <circle cx="130" cy="215" r="14"/><circle cx="200" cy="215" r="14"/><circle cx="270" cy="215" r="14"/>
-        <circle cx="130" cy="65" r="14"/><circle cx="200" cy="65" r="14"/><circle cx="270" cy="65" r="14"/>
-      </g>
-      <rect x="95" y="92" width="210" height="96" rx="46" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
-      <g id="brief" class="hot" tabindex="0" role="button" aria-label="Current briefing">
-        <rect class="card" x="135" y="113" width="130" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
-        <rect x="135" y="113" width="6" height="54" rx="3" fill="var(--orange)"/>
-        <text id="briefClient" x="150" y="134" style="font-size:11px;fill:var(--muted)">No briefing now</text>
-        <text id="briefTitle" x="150" y="154" style="font-size:13px;font-weight:600;fill:var(--fg)"></text>
-      </g>
-      <rect x="352" y="70" width="12" height="140" rx="4" fill="var(--wall)"/>
-      <rect x="355" y="76" width="6" height="128" rx="2" fill="var(--orange)" opacity=".85"/>
-
-      <!-- KITCHEN with brand wall -->
-      <rect x="398" y="26" width="204" height="64" rx="12" fill="var(--orange)"/>
-      <text x="500" y="66" text-anchor="middle" style="font-size:24px;font-weight:600;fill:#211A15">Loaf / Agents</text>
-      <g id="clock" transform="translate(585 130)">
-        <circle r="19" fill="var(--card)" stroke="var(--wall)" stroke-width="3"/>
-        <line id="hourHand" x1="0" y1="0" x2="0" y2="-9" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/>
-        <line id="minHand" x1="0" y1="0" x2="0" y2="-14" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
-        <circle r="2.2" fill="var(--fg)"/>
-      </g>
-      <g id="coffeeBar">
-        <rect x="398" y="140" width="110" height="36" rx="8" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
-        <rect x="408" y="145" width="26" height="26" rx="5" fill="var(--wall)"/>
-        <circle cx="421" cy="158" r="5" fill="var(--orange)"/>
-        <rect x="446" y="151" width="12" height="13" rx="3" fill="var(--flour)" stroke="var(--desk-edge)"/>
-        <rect x="466" y="151" width="12" height="13" rx="3" fill="var(--flour)" stroke="var(--desk-edge)"/>
-        <g class="steam" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"><path d="M449 146 q-3 -4 0 -8"/><path d="M455 146 q3 -4 0 -8"/></g>
-      </g>
-      <rect x="520" y="196" width="88" height="34" rx="14" fill="var(--steam)" opacity=".85"/>
-      <rect x="526" y="190" width="76" height="12" rx="6" fill="var(--steam)"/>
-      <g class="plant" transform="translate(400 250)"><circle r="11" fill="var(--pot)"/><circle cx="-6" cy="-6" r="8" fill="var(--leaf)"/><circle cx="6" cy="-8" r="9" fill="var(--leaf)"/><circle cx="0" cy="-15" r="7" fill="var(--leaf)"/></g>
-
-      <!-- MANAGER'S OFFICE -->
-      <text x="642" y="44" class="lbl">MANAGER</text>
-      <rect x="628" y="60" width="16" height="160" rx="4" fill="var(--desk-edge)"/>
-      <g fill="var(--orange)" opacity=".8"><rect x="631" y="70" width="10" height="18" rx="2"/><rect x="631" y="96" width="10" height="26" rx="2" fill="var(--steam)"/><rect x="631" y="130" width="10" height="16" rx="2" fill="var(--honey)"/><rect x="631" y="160" width="10" height="30" rx="2"/></g>
-      <circle cx="800" cy="100" r="16" fill="var(--chair)"/>
-      <rect x="722" y="118" width="156" height="54" rx="9" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
-      <g class="laptop" data-owner="manager"><rect class="scr" x="781" y="123" width="38" height="24" rx="3"/><rect class="glow" x="786" y="128" width="22" height="3" rx="1.5" fill="var(--orange)"/></g>
-      <rect x="840" y="130" width="22" height="28" rx="3" fill="var(--card)" stroke="var(--desk-edge)"/>
-      <circle cx="770" cy="205" r="13" fill="var(--chair)"/><circle cx="830" cy="205" r="13" fill="var(--chair)"/>
-      <g class="plant" transform="translate(955 48)"><circle r="12" fill="var(--pot)"/><circle cx="-7" cy="-5" r="9" fill="var(--leaf)"/><circle cx="7" cy="-7" r="10" fill="var(--leaf)"/><circle cx="0" cy="-15" r="8" fill="var(--leaf)"/></g>
-
-      <!-- walls: outer, then glass rooms -->
-      <rect x="10" y="10" width="980" height="680" rx="18" fill="none" stroke="var(--wall)" stroke-width="10"/>
-      <g stroke="var(--glass)" stroke-width="6" stroke-linecap="round">
-        <path d="M380 15V270"/><path d="M15 270H168"/><path d="M232 270H380"/>
-        <path d="M620 15V270"/><path d="M620 270H758"/><path d="M822 270H985"/>
-      </g>
-
-      <!-- OPEN PLAN desks are drawn by script (#desks) -->
-      <g id="desks"></g>
-
-      <!-- READY shelf -->
-      <rect x="868" y="372" width="106" height="300" rx="12" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
-      <text x="921" y="396" text-anchor="middle" class="lbl" style="font-size:11px">READY FOR YOU</text>
-      <g id="tray"></g>
-      <g class="plant" transform="translate(40 668)"><circle r="12" fill="var(--pot)"/><circle cx="-7" cy="-6" r="9" fill="var(--leaf)"/><circle cx="7" cy="-8" r="10" fill="var(--leaf)"/><circle cx="0" cy="-16" r="8" fill="var(--leaf)"/></g>
-
-      <!-- people -->
-      <g id="actors"></g>
-    </svg>
+  <div class="stage">
+    <aside class="party" id="party" aria-label="The team">
+      <div class="party-head"><span class="ttl">TEAM</span><span class="cnt" id="partyCount">0/7</span><button type="button" id="partyToggle" aria-expanded="true" aria-label="Collapse the team list">‹</button></div>
+      <ul id="partyList"></ul>
+    </aside>
+    <div class="scene-wrap">
+      <svg id="scene" viewBox="0 0 1000 720" role="img" aria-label="Pixel miniature of the Loaf / Agents office. Tap a person to see what they are doing.">
+        <defs>
+          <pattern id="wood" width="64" height="32" patternUnits="userSpaceOnUse">
+            <rect width="64" height="32" fill="#E6B783"/><rect y="16" width="64" height="16" fill="#E0AE78"/>
+            <rect width="64" height="2" fill="#F0C796"/><rect y="16" width="64" height="2" fill="#EBBE8A"/>
+            <rect y="14" width="64" height="2" fill="#C98F5A"/><rect y="30" width="64" height="2" fill="#C98F5A"/>
+            <rect x="40" width="2" height="16" fill="#C98F5A"/><rect x="10" y="16" width="2" height="16" fill="#C98F5A"/>
+          </pattern>
+          <pattern id="brick" width="32" height="16" patternUnits="userSpaceOnUse">
+            <rect width="32" height="16" fill="#D9D0C4"/>
+            <rect x="1" y="1" width="30" height="6" fill="#F2EDE6"/>
+            <rect x="0" y="9" width="15" height="6" fill="#EEE8DF"/><rect x="17" y="9" width="15" height="6" fill="#EEE8DF"/>
+          </pattern>
+        </defs>
+        <g id="room"></g>
+        <g id="desks"></g>
+        <g id="tray"></g>
+        <g id="actors"></g>
+      </svg>
+    </div>
   </div>
 
   <div class="duo">
@@ -319,30 +293,29 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
   ];
   const STATE_LABEL = { working:'Working', done:'Done', waiting:'Waiting', blocked:'Blocked', idle:'Free' };
 
-  // ---------- floor plan: every spot is a path from the hallway (y = 315) ----------
-  const HALL = 315, ROW1 = 410, ROW2 = 560;
-  const DESK_SLOTS = { translator:[150,ROW1], copywriter:[400,ROW1], designer:[650,ROW1], strategist:[150,ROW2], 'video-editor':[400,ROW2], publisher:[650,ROW2] };
+  // ---------- floor plan: every spot is a path from the hallway (y = 310) ----------
+  const HALL = 310, LOW = 520, SEAT_A = 240, SEAT_B = 444;
+  const POD_A = { translator:380, copywriter:500, designer:620 };
+  const POD_B = { strategist:640, 'video-editor':730, publisher:820 };
   const SP = {
-    'desk:manager':  [[790,HALL],[790,242],[905,242],[905,100],[800,100]],
-    'visit:manager': [[790,HALL],[790,242],[830,222]],
-    'meet:head':     [[200,HALL],[200,245],[60,245],[60,140]],
-    'meet:b1':       [[200,HALL],[200,245],[130,215]],
-    'meet:b2':       [[200,HALL],[200,245],[200,215]],
-    'meet:b3':       [[200,HALL],[200,245],[270,215]],
-    'meet:t1':       [[200,HALL],[200,245],[340,245],[340,65],[130,65]],
-    'meet:t2':       [[200,HALL],[200,245],[340,245],[340,65],[200,65]],
-    'meet:t3':       [[200,HALL],[200,245],[340,245],[340,65],[270,65]],
-    'coffee':        [[455,HALL],[455,212]],
-    'sofa':          [[565,HALL],[565,250]],
-    'window':        [[60,HALL],[40,HALL],[40,500]],
-    'tray':          [[835,HALL],[835,520]],
+    'desk:manager':  [[310,HALL],[310,152],[165,152]],
+    'visit:manager': [[165,HALL],[165,262]],
+    'meet:head':     [[62,HALL],[62,446]],
+    'meet:t1':       [[100,HALL],[100,392]],
+    'meet:t2':       [[170,HALL],[170,392]],
+    'meet:t3':       [[240,HALL],[240,392]],
+    'meet:b1':       [[292,HALL],[292,510],[100,510]],
+    'meet:b2':       [[292,HALL],[292,510],[170,510]],
+    'meet:b3':       [[292,HALL],[292,510],[240,510]],
+    'coffee':        [[815,HALL],[815,226]],
+    'cooler':        [[704,HALL],[704,176]],
+    'sofa':          [[360,HALL],[360,416],[462,416],[462,402]],
+    'tray':          [[872,HALL],[872,560]],
   };
-  for (const [id,[x,y]] of Object.entries(DESK_SLOTS)) {
-    if (y === ROW1) { SP['desk:'+id] = [[x,HALL],[x,y]]; SP['visit:'+id] = [[x+112,HALL],[x+112,y+6]]; }
-    else { SP['desk:'+id] = [[x+125,HALL],[x+125,y],[x,y]]; SP['visit:'+id] = [[x+125,HALL],[x+125,y],[x+105,y+6]]; }
-  }
+  for (const [id, x] of Object.entries(POD_A)) { SP['desk:'+id] = [[x,HALL],[x,SEAT_A]]; SP['visit:'+id] = [[x+34,HALL],[x+34,SEAT_A+8]]; }
+  for (const [id, x] of Object.entries(POD_B)) { SP['desk:'+id] = [[590,HALL],[590,LOW],[x,LOW],[x,SEAT_B]]; SP['visit:'+id] = [[590,HALL],[590,LOW],[x+32,LOW],[x+32,SEAT_B+8]]; }
   const MEET_SEAT = { manager:'meet:head', translator:'meet:b1', copywriter:'meet:t1', designer:'meet:t2', strategist:'meet:b2', 'video-editor':'meet:t3', publisher:'meet:b3' };
-  const AMBIENT = ['coffee','coffee','sofa','window'];
+  const AMBIENT = ['coffee','coffee','sofa','cooler'];
   const home = id => 'desk:' + id;
   const spotXY = s => SP[s][SP[s].length - 1];
   function route(from, to){
@@ -384,61 +357,220 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
     return Math.round(hr / 24) + ' d ago';
   }
 
-  // ---------- desks (drawn once) ----------
-  const deskLayer = document.getElementById('desks');
-  for (const [id,[x,y]] of Object.entries(DESK_SLOTS)) {
-    const planned = PLANNED.find(p => p.id === id);
-    const r = ROSTER.find(p => p.id === id);
-    const g = s('g', { opacity: planned ? '.55' : null });
-    g.append(s('circle', { cx:x, cy:y, r:15, fill: planned ? 'none' : 'var(--chair)', stroke: planned ? 'var(--desk-edge)' : null, 'stroke-dasharray': planned ? '4 4' : null, 'stroke-width':2 }));
-    g.append(s('rect', { x:x-80, y:y+18, width:160, height:52, rx:9, fill:'var(--desk)', stroke:'var(--desk-edge)', 'stroke-width':2 }));
-    if (!planned) {
-      const lap = s('g', { class:'laptop', 'data-owner':id });
-      lap.append(s('rect', { class:'scr', x:x-19, y:y+23, width:38, height:24, rx:3 }), s('rect', { class:'glow', x:x-14, y:y+28, width:22, height:3, rx:1.5, fill:'var(--orange)' }));
-      g.append(lap);
-      if (id === 'designer') g.append(s('circle',{cx:x+44,cy:y+36,r:6,fill:'var(--orange)'}), s('circle',{cx:x+58,cy:y+36,r:6,fill:'var(--honey)'}), s('circle',{cx:x+51,cy:y+50,r:6,fill:'var(--steam)'}));
-      if (id === 'copywriter') g.append(s('rect',{x:x+34,y:y+28,width:30,height:22,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('path',{d:`M${x+39} ${y+35}h20M${x+39} ${y+41}h14`,stroke:'var(--muted)','stroke-width':1.5}));
-      if (id === 'strategist') g.append(s('rect',{x:x+34,y:y+26,width:13,height:13,rx:2,fill:'var(--honey)',transform:`rotate(-6 ${x+40} ${y+32})`}), s('rect',{x:x+50,y:y+28,width:13,height:13,rx:2,fill:'var(--orange)'}), s('rect',{x:x+42,y:y+44,width:13,height:13,rx:2,fill:'var(--glass)',transform:`rotate(5 ${x+48} ${y+50})`}));
-      if (id === 'video-editor') g.append(s('rect',{x:x+30,y:y+30,width:38,height:18,rx:3,fill:'var(--laptop)'}), s('rect',{x:x+33,y:y+33,width:14,height:5,rx:1.5,fill:'var(--orange)'}), s('rect',{x:x+48,y:y+33,width:16,height:5,rx:1.5,fill:'var(--glass)'}), s('rect',{x:x+33,y:y+40,width:22,height:5,rx:1.5,fill:'var(--honey)'}));
-      if (id === 'publisher') {
-        g.append(s('rect',{x:x+30,y:y+26,width:13,height:24,rx:3,fill:'var(--laptop)'}), s('rect',{x:x+32,y:y+29,width:9,height:16,rx:1.5,fill:'var(--orange)',opacity:'.85'}));
-        const cal = s('g'); cal.append(s('rect',{x:x+48,y:y+26,width:22,height:24,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('rect',{x:x+48,y:y+26,width:22,height:6,rx:2,fill:'var(--orange)'}));
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cal.append(s('rect',{x:x+51+c*6,y:y+35+r*5,width:4,height:3,rx:1,fill: r === 1 && c === 1 ? 'var(--orange)' : 'var(--line)'}));
-        g.append(cal);
-      }
-      if (id === 'translator') g.append(s('rect',{x:x+36,y:y+26,width:26,height:30,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('text',{x:x+49,y:y+46,'text-anchor':'middle',style:'font-size:12px;font-weight:600;fill:var(--steam)'},'{ }'));
-      g.append(s('rect', { x:x-62, y:y+30, width:16, height:14, rx:3, fill:'var(--flour)', stroke:'var(--desk-edge)' }));
+  // ---------- the room, in pixel art (drawn once) ----------
+  const room = document.getElementById('room');
+  const R = (x, y, w, hh, fill, extra) => s('rect', Object.assign({ x, y, width:w, height:hh, fill }, extra || {}));
+  const T = (x, y, txt, style, extra) => s('text', Object.assign({ x, y, style }, extra || {}), txt);
+  const G = attrs => s('g', attrs || {});
+  const add = (parent, ...els) => { els.flat().forEach(e => e && parent.append(e)); return parent; };
+
+  function plant(x, y, big){ // x,y = where the pot stands
+    const k = big ? 1.3 : 1, q = v => Math.round(v * k);
+    return add(G({ class:'px' }),
+      R(x-q(10), y-q(16), q(20), q(16), '#B8673A'), R(x-q(12), y-q(19), q(24), q(5), '#9A5530'),
+      R(x-q(18), y-q(32), q(12), q(12), '#4E8F5E'), R(x+q(6), y-q(32), q(12), q(12), '#3E7A4E'),
+      R(x-q(14), y-q(42), q(12), q(16), '#3E7A4E'), R(x+q(2), y-q(46), q(12), q(20), '#4E8F5E'),
+      R(x-q(6), y-q(54), q(12), q(18), '#5DA56C'), R(x-q(2), y-q(50), q(4), q(4), '#8FD19A'), R(x+q(6), y-q(40), q(4), q(4), '#8FD19A'));
+  }
+  function deskBox(x, y, w, d, top, face){
+    return add(G({ class:'px' }),
+      R(x+4, y+d+12, 6, 12, '#7A5A3E'), R(x+w-10, y+d+12, 6, 12, '#7A5A3E'),
+      R(x, y, w, d, top || '#EAD3AF'), R(x, y, w, 3, '#F6E6CB'),
+      R(x, y+d, w, 14, face || '#C79F70'), R(x, y+d+12, w, 2, '#9C7650'));
+  }
+  function chair(x, y, color, flip){ // x,y = seat centre; flip = backrest towards us
+    const c = color || '#2F4F7A';
+    const g = G({ class:'px' });
+    if (!flip) add(g, R(x-12, y-24, 24, 14, c), R(x-12, y-24, 24, 3, '#5A7BA8'));
+    add(g, R(x-13, y-10, 26, 11, c), R(x-13, y-10, 26, 2, '#5A7BA8'), R(x-2, y+1, 4, 7, '#2B2420'), R(x-10, y+8, 20, 3, '#2B2420'));
+    if (flip) add(g, R(x-12, y+4, 24, 14, c), R(x-12, y+15, 24, 3, '#22395A'));
+    return g;
+  }
+  function monitor(x, foot, owner, w){ // x = centre, foot = where it stands on the desk
+    w = w || 36;
+    return add(G({ class:'px laptop', 'data-owner': owner || '' }),
+      R(x-3, foot-6, 6, 7, '#3A3F47'), R(x-10, foot, 20, 3, '#3A3F47'),
+      R(x-w/2, foot-31, w, 26, '#2B2F36'), s('rect', { class:'scr', x:x-w/2+3, y:foot-28, width:w-6, height:20 }),
+      s('rect', { class:'glow', x:x-w/2+6, y:foot-24, width:Math.round(w*.45), height:2, fill:'#F66C0C' }),
+      s('rect', { class:'glow', x:x-w/2+6, y:foot-19, width:Math.round(w*.6), height:2, fill:'#FAF5EE' }),
+      s('rect', { class:'glow', x:x-w/2+6, y:foot-14, width:Math.round(w*.35), height:2, fill:'#F6A41B' }),
+      R(x-12, foot+5, 24, 6, '#D9D4CC'), R(x-12, foot+5, 24, 1, '#F2EFEA'));
+  }
+  function plaque(x, y, text){
+    const w = Math.round(text.length * 7.6 + 22);
+    return add(G({ class:'plaque px' }), R(x - w/2, y - 11, w, 22, null, { rx:3 }), T(x, y + 4, text));
+  }
+  function rug(x, y, w, hh, fill, edge){ return add(G({ class:'px' }), R(x, y, w, hh, edge), R(x+6, y+6, w-12, hh-12, fill)); }
+  function mug(x, y, c){ return add(G({ class:'px' }), R(x, y, 7, 8, c || '#FAF5EE'), R(x+7, y+2, 2, 4, c || '#FAF5EE'), R(x, y, 7, 2, '#6B4A33')); }
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // back wall, floor, windows onto Beirut
+  add(room, R(0, 0, 1000, 124, '#EDE7DD', { class:'px' }), R(700, 8, 300, 110, 'url(#brick)', { class:'px' }),
+    R(0, 0, 1000, 8, '#3A322C', { class:'px' }), R(0, 116, 1000, 8, '#CFC5B6', { class:'px' }),
+    R(0, 124, 1000, 528, 'url(#wood)', { class:'px' }), R(0, 124, 1000, 5, 'rgba(0,0,0,.08)', { class:'px' }));
+  const sky = G({ id:'windows', class:'px', fill:'#BFE3F0' }), skyline = G({ class:'px' });
+  for (const [x, w] of [[46, 140], [376, 248]]) {
+    room.append(R(x-6, 14, w+12, 94, '#4A4038', { class:'px' }));
+    sky.append(R(x, 20, w, 82, null));
+    for (let i = 0; i < w; i += 8) { const top = Math.round(70 + 7*Math.sin((x+i)/31)); skyline.append(R(x+i, top, Math.min(8, w-i), 102 - top, '#C3BCD3')); }
+    for (let bx = x; bx < x + w - 4;) {
+      const bw = 12 + Math.floor(rnd()*14), bh = 14 + Math.floor(rnd()*36), cw = Math.min(bw, x + w - bx);
+      skyline.append(R(bx, 102 - bh, cw, bh, ['#9FB4C3','#B7C7D3','#8EA3B4','#A9B9C6'][Math.floor(rnd()*4)]));
+      for (let wy = 102 - bh + 4; wy < 98; wy += 7) for (let wx = bx + 3; wx < bx + cw - 3; wx += 5) if (rnd() < .5) skyline.append(R(wx, wy, 2, 3, '#E8EEF2'));
+      bx += bw + 2;
     }
-    if (planned) g.append(s('text', { x, y:y+88, 'text-anchor':'middle', class:'plate' }, `${planned.role} · joining soon`));
-    deskLayer.append(g);
+    skyline.append(R(x, 58, w, 3, '#4A4038'));
+    for (let mx = x + 68; mx < x + w - 10; mx += 82) skyline.append(R(mx, 20, 4, 82, '#4A4038'));
+    skyline.append(R(x-8, 104, w+16, 6, '#D8CFC2'));
+  }
+  add(room, sky, skyline);
+  add(room, R(376, 98, 248, 8, '#4E8F5E', { class:'px' }), ...Array.from({ length:12 }, (_, i) => R(380 + i*20, 94, 12, 5, '#5DA56C', { class:'px' })));
+
+  // wall: the Mix → Bake board, clock, cooler, neon over the coffee bar
+  const stageBars = {}, stageCounts = {};
+  add(room, R(206, 16, 140, 92, '#4A4038', { class:'px' }), R(210, 20, 132, 84, '#FBFAF7', { class:'px' }),
+    T(276, 34, 'MIX → BAKE', 'font-size:11px;fill:#211A15;letter-spacing:.08em', { 'text-anchor':'middle' }));
+  [['mix','MIX','#F6A41B'],['knead','KNEAD','#15616D'],['rise','RISE','#F66C0C'],['bake','BAKE','#2F7D4F']].forEach(([k, lab, c], i) => {
+    const y = 50 + i * 14;
+    stageBars[k] = R(262, y-7, 0, 6, c, { class:'px' });
+    stageCounts[k] = T(337, y, '0', 'font-size:10px;fill:#211A15', { 'text-anchor':'end' });
+    add(room, T(216, y, lab, 'font-size:10px;fill:#6E645C'), R(262, y-7, 60, 6, '#E6DACB', { class:'px' }), stageBars[k], stageCounts[k]);
+  });
+  const clock = G({ id:'clock', transform:'translate(668 54)' });
+  add(clock, s('circle', { r:19, fill:'#FFFDF8', stroke:'#3A322C', 'stroke-width':4 }),
+    s('line', { id:'hourHand', x1:0, y1:0, x2:0, y2:-9, stroke:'#211A15', 'stroke-width':3 }),
+    s('line', { id:'minHand', x1:0, y1:0, x2:0, y2:-14, stroke:'#F66C0C', 'stroke-width':2 }), s('circle', { r:2.5, fill:'#211A15' }));
+  add(room, clock,
+    add(G({ class:'px' }), R(694, 92, 20, 18, '#9FD3E8'), R(698, 88, 12, 5, '#7FC0DA'), R(692, 110, 24, 42, '#E6E9EC'), R(692, 110, 24, 3, '#F7F8F9'), R(700, 122, 8, 4, '#2B2F36'), R(692, 150, 24, 4, '#B9C2CC')),
+    T(850, 54, 'Loaf / Agents', 'font-size:28px;fill:#FFB27A;stroke:#F66C0C;stroke-width:1px;letter-spacing:.04em', { 'text-anchor':'middle', class:'neon' }),
+    T(850, 86, 'COFFEE BAR', 'font-size:14px;fill:#7FD3E6;stroke:#15616D;stroke-width:.6px;letter-spacing:.24em', { 'text-anchor':'middle', class:'neon' }));
+
+  // manager's office
+  add(room, rug(28, 134, 274, 158, '#E9DCC8', '#D4C1A5'), plant(48, 154, true),
+    add(G({ class:'px' }), R(256, 110, 36, 48, '#B9C2CC'), R(256, 110, 36, 3, '#D3DAE1'), R(260, 120, 28, 2, '#8E99A5'), R(260, 134, 28, 2, '#8E99A5'), R(270, 124, 8, 3, '#5B6672'), R(270, 138, 8, 3, '#5B6672')),
+    add(G({ class:'px' }), R(147, 118, 36, 28, '#2B2F36'), R(149, 120, 32, 4, '#3E444D'), R(151, 146, 28, 8, '#2B2F36')),
+    deskBox(92, 166, 146, 32), monitor(165, 176, 'manager', 40), mug(212, 172), mug(118, 172, '#F66C0C'),
+    add(G({ class:'px' }), R(196, 170, 12, 15, '#FFFFFF'), R(198, 173, 8, 1, '#B9AC9F'), R(198, 177, 6, 1, '#B9AC9F')),
+    plaque(76, 278, 'MANAGER'));
+
+  // the studio pod (Translator, Copywriter, Designer)
+  add(room, rug(316, 134, 368, 160, '#3E79A8', '#2E5F86'), plaque(500, 280, 'THE STUDIO'));
+  // coffee bar
+  const coffeeBar = G({ id:'coffeeBar' });
+  add(coffeeBar,
+    add(G({ class:'px' }), R(724, 134, 266, 18, '#6B4A33'), R(724, 134, 266, 3, '#8A6447'), R(724, 152, 266, 34, '#4A3325'),
+      ...[0,1,2,3,4].map(i => R(734 + i*52, 158, 42, 22, '#563C2C'))),
+    add(G({ class:'px' }), R(744, 104, 30, 32, '#2B2F36'), R(748, 108, 22, 8, '#3E444D'), R(754, 120, 10, 4, '#F66C0C'), R(756, 128, 6, 6, '#FAF5EE')),
+    add(G({ class:'steam' }), R(757, 96, 3, 5, '#FFFFFF'), R(761, 92, 3, 5, '#FFFFFF')),
+    mug(790, 125), mug(804, 125, '#F66C0C'), mug(940, 125, '#7FD3E6'),
+    add(G({ class:'px' }), R(900, 118, 26, 16, '#FBFAF7'), R(900, 118, 26, 3, '#F66C0C'), R(904, 124, 18, 2, '#B9AC9F'), R(904, 128, 12, 2, '#B9AC9F')));
+  add(room, coffeeBar, plant(976, 132),
+    ...[780, 830, 880, 930].map(x => add(G({ class:'px' }), R(x-10, 196, 20, 7, '#F66C0C'), R(x-10, 196, 20, 2, '#FF9A5E'), R(x-2, 203, 4, 14, '#2B2420'), R(x-8, 216, 16, 3, '#2B2420'))),
+    plaque(855, 262, 'COFFEE'));
+
+  // Mix room
+  add(room, rug(28, 330, 284, 236, '#E4D5BE', '#C9B595'),
+    chair(100, 392), chair(170, 392), chair(240, 392), chair(62, 446, '#2F4F7A'),
+    deskBox(92, 404, 156, 56, '#F7F3EC', '#D9D0C4'),
+    chair(100, 508, null, true), chair(170, 508, null, true), chair(240, 508, null, true),
+    plaque(258, 554, 'MIX ROOM'));
+  const brief = G({ id:'brief', class:'hot', tabindex:'0', role:'button', 'aria-label':'Current briefing' });
+  add(brief, R(108, 414, 124, 38, '#FFFDF8', { class:'card px', stroke:'#2B2420', 'stroke-width':2 }), R(108, 414, 5, 38, '#F66C0C', { class:'px' }),
+    T(120, 428, 'No briefing now', 'font-size:10px;fill:#6E645C', { id:'briefClient' }),
+    T(120, 444, '', 'font-size:12px;fill:#211A15', { id:'briefTitle' }));
+  room.append(brief);
+
+  // lounge
+  add(room, rug(336, 336, 248, 230, '#9CC3D5', '#6FA3BB'),
+    add(G({ class:'px' }), R(384, 348, 156, 24, '#E9E2D6'), R(384, 348, 156, 3, '#F6F2EC'), R(376, 356, 16, 42, '#DCD3C5'), R(532, 356, 16, 42, '#DCD3C5'),
+      R(390, 372, 144, 26, '#F2EDE5'), R(398, 356, 26, 18, '#2F6F86'), R(500, 356, 26, 18, '#F6A41B'), R(390, 396, 144, 4, '#CFC5B6')),
+    add(G({ class:'px' }), R(432, 448, 72, 18, '#B07A4A'), R(432, 448, 72, 3, '#C79464'), R(432, 466, 72, 8, '#8A5E37'), R(444, 440, 14, 10, '#FBFAF7'), R(478, 444, 8, 8, '#4E8F5E')),
+    add(G({ class:'px' }), R(360, 470, 40, 34, '#F6A41B'), R(360, 470, 40, 4, '#FFC25A'), R(354, 478, 10, 28, '#D98A0E'), R(396, 478, 10, 28, '#D98A0E'), R(364, 496, 32, 10, '#D98A0E')),
+    plant(566, 380), plaque(460, 552, 'LOUNGE'));
+
+  // strategy & shipping pod
+  add(room, rug(594, 336, 274, 160, '#B9D7CB', '#8DBBA8'), plaque(731, 482, 'STRATEGY & SHIPPING'));
+
+  // the Ready rack
+  add(room, add(G({ class:'px' }), R(878, 326, 114, 318, '#2B2F36'), R(884, 356, 102, 284, '#3A3F47'),
+      ...[0,1,2,3,4].map(i => R(884, 356 + i*54 + 50, 102, 4, '#2B2F36')),
+      ...[0,1,2,3,4,5,6,7].map(i => R(988, 370 + i*32, 2, 4, i % 3 ? '#6CCB93' : '#F6A41B')),
+      R(884, 330, 102, 22, '#F66C0C')),
+    T(935, 346, 'READY FOR YOU', 'font-size:11px;fill:#211A15;letter-spacing:.06em', { 'text-anchor':'middle' }));
+
+  // more plants
+  add(room, plant(324, 610), plant(588, 610), plant(30, 616, true));
+
+  // front wall, entrance, neon
+  add(room, add(G({ class:'px' }), R(0, 652, 1000, 68, '#DCD5CA'), R(0, 652, 1000, 6, '#B9AFA2'),
+      R(296, 662, 124, 42, '#CFE6EA'), R(580, 662, 124, 42, '#CFE6EA'), R(356, 662, 4, 42, '#B9AFA2'), R(640, 662, 4, 42, '#B9AFA2'),
+      R(292, 640, 132, 14, '#4E8F5E'), R(576, 640, 132, 14, '#4E8F5E'),
+      ...Array.from({ length:12 }, (_, i) => R((i < 6 ? 296 : 520) + i*22, 636, 14, 6, '#5DA56C')),
+      R(424, 626, 10, 66, '#C9CED6'), R(566, 626, 10, 66, '#C9CED6'), R(424, 626, 10, 4, '#7FD3E6'), R(566, 626, 10, 4, '#7FD3E6'),
+      R(438, 668, 124, 30, '#15616D'), R(442, 672, 116, 22, '#1C7484'),
+      R(34, 664, 246, 44, '#211A15'), R(720, 664, 246, 44, '#211A15')),
+    T(500, 687, 'AHLAN · WELCOME', 'font-size:10px;fill:#FAF5EE;letter-spacing:.1em', { 'text-anchor':'middle' }),
+    T(157, 692, 'MIX · KNEAD · RISE · BAKE', 'font-size:13px;fill:#F6A41B;letter-spacing:.06em', { 'text-anchor':'middle', class:'neon' }),
+    T(843, 692, 'MADE IN BEIRUT', 'font-size:14px;fill:#7FD3E6;letter-spacing:.16em', { 'text-anchor':'middle', class:'neon' }));
+
+  // ---------- desks for the six makers (drawn once) ----------
+  const deskLayer = document.getElementById('desks');
+  for (const [id, cx] of Object.entries(POD_A)) {
+    add(deskLayer, deskBox(cx-52, 150, 104, 26), monitor(cx, 160, id), chair(cx, 236));
+    if (id === 'translator') add(deskLayer, add(G({ class:'px' }), R(cx+26, 153, 20, 16, '#FFFDF8'), R(cx+26, 153, 20, 2, '#15616D')), T(cx+36, 166, '{ }', 'font-size:10px;fill:#15616D', { 'text-anchor':'middle' }), mug(cx-46, 158));
+    if (id === 'copywriter') add(deskLayer, add(G({ class:'px' }), R(cx+26, 154, 18, 15, '#FFFFFF'), R(cx+29, 158, 12, 2, '#B9AC9F'), R(cx+29, 162, 8, 2, '#B9AC9F'), R(cx+46, 153, 3, 15, '#F6A41B'), R(cx+46, 166, 3, 2, '#211A15')), mug(cx-46, 158, '#F66C0C'));
+    if (id === 'designer') add(deskLayer, add(G({ class:'px' }), R(cx+26, 156, 6, 6, '#F66C0C'), R(cx+33, 156, 6, 6, '#F6A41B'), R(cx+40, 156, 6, 6, '#15616D'), R(cx+26, 163, 20, 6, '#FBFAF7'), R(cx-48, 155, 20, 15, '#2B2F36'), R(cx-46, 157, 16, 11, '#E0AE78')));
+  }
+  for (const [id, cx] of Object.entries(POD_B)) {
+    add(deskLayer, deskBox(cx-42, 352, 84, 24));
+    if (id === 'video-editor') add(deskLayer, monitor(cx-19, 361, id, 34), monitor(cx+19, 361, id, 34));
+    else add(deskLayer, monitor(cx, 361, id, 34));
+    add(deskLayer, chair(cx, 440));
+    if (id === 'strategist') add(deskLayer, add(G({ class:'px' }), R(cx+21, 355, 7, 7, '#F6A41B'), R(cx+29, 357, 7, 7, '#F66C0C'), R(cx+24, 364, 7, 7, '#9FD3E8')), mug(cx-36, 358));
+    if (id === 'publisher') add(deskLayer, add(G({ class:'px' }), R(cx+22, 355, 9, 15, '#2B2F36'), R(cx+23, 357, 7, 10, '#F66C0C'), R(cx-38, 354, 15, 15, '#FFFDF8'), R(cx-38, 354, 15, 4, '#F66C0C'), R(cx-35, 361, 3, 2, '#B9AC9F'), R(cx-30, 361, 3, 2, '#F66C0C'), R(cx-35, 365, 3, 2, '#B9AC9F')));
   }
 
-  // ---------- characters ----------
-  function hair(st, c){
-    const cap = `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 Q6 -38.5 0 -38.5 Q-6 -38.5 -11.6 -30Z" fill="${c}"/>`;
-    if (st === 'bun')   return cap + `<circle cx="0" cy="-45" r="5" fill="${c}"/>`;
-    if (st === 'long')  return `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 L12.4 -17 Q9.5 -14 7.2 -17 L7.2 -29 Q0 -36 -7.2 -29 L-7.2 -17 Q-9.5 -14 -12.4 -17Z" fill="${c}"/>`;
-    if (st === 'buzz')  return `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 Q6 -36 0 -36.5 Q-6 -36 -11.6 -30Z" fill="${c}" opacity=".75"/>`;
-    if (st === 'curly') return [[-8,-37,5],[-2,-41.5,5.5],[5,-40.5,5.5],[10,-35,4.6],[-11,-31,3.6],[11.4,-30,3.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
-    return cap;
+  // ---------- pixel people ----------
+  const P = 3; // one sprite pixel = 3 floor units; sprites are 10 x 16, feet at y = 0
+  const FRONT = ['..........','...HHHH...','..HHHHHH..','.HHHHHHHH.','.HSSSSSSH.','.SSSSSSSS.','.SESSSSES.','.SSSSSSSS.','..SSMMSS..','..TTTTTT..','.TTTTTTTT.','STTTTTTTTS','STTTTTTTTS','.DDDDDDDD.','..PP..PP..','..BB..BB..'];
+  const BACK  = ['..........','...HHHH...','..HHHHHH..','.HHHHHHHH.','.HHHHHHHH.','.HHHHHHHH.','.SHHHHHHS.','.SHHHHHHS.','..SSSSSS..','..TTTTTT..','.TTTTTTTT.','STTTTTTTTS','STTTTTTTTS','.DDDDDDDD.','..PP..PP..','..BB..BB..'];
+  const STEP = ['...PP.PP..','..BB...BB.'];
+  const STYLE = {
+    bun:   { f:{ 0:'....HH....' }, b:{ 0:'....HH....' } },
+    long:  { f:{ 5:'HSSSSSSSSH', 6:'HSESSSSESH', 7:'HSSSSSSSSH', 8:'H.SSMMSS.H', 9:'HHTTTTTTHH' }, b:{ 6:'HHHHHHHHHH', 7:'HHHHHHHHHH', 8:'HHHHHHHHHH', 9:'HHTTTTTTHH' } },
+    curly: { f:{ 1:'.H.HHHH.H.', 2:'HHHHHHHHHH', 3:'HHHHHHHHHH', 4:'HHSSSSSSHH' }, b:{ 1:'.H.HHHH.H.', 2:'HHHHHHHHHH', 3:'HHHHHHHHHH', 4:'HHHHHHHHHH', 5:'HHHHHHHHHH' } },
+    buzz:  { f:{ 1:'..........', 2:'...HHHH...', 3:'.HHHHHHHH.', 4:'.SSSSSSSS.' }, b:{ 1:'..........', 2:'...HHHH...' } },
+  };
+  const EARS = [[0,5,'K'],[0,6,'K'],[9,5,'K'],[9,6,'K']];
+  const ACC = {
+    glasses:    { f:[[1,6,'K'],[3,6,'K'],[4,6,'K'],[5,6,'K'],[6,6,'K'],[8,6,'K']] },
+    headset:    { f:[...EARS, [1,8,'K'], [2,8,'O']], b:EARS },
+    headphones: { f:[[1,2,'O'],[8,2,'O'],[0,3,'O'],[9,3,'O'],[0,4,'O'],[9,4,'O'],...EARS], b:[[1,2,'O'],[8,2,'O'],[0,3,'O'],[9,3,'O'],[0,4,'O'],[9,4,'O'],...EARS] },
+    beanie:     { rows:{ 0:'....YY....', 1:'..CCCCCC..', 2:'.CCCCCCCC.', 3:'.cccccccc.' } },
+    pencil:     { f:[[8,1,'K'],[9,2,'Y'],[9,3,'Y']], b:[[8,1,'K'],[9,2,'Y'],[9,3,'Y']] },
+  };
+  function darker(hex, f){
+    const n = parseInt(hex.slice(1), 16);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f).toString(16).padStart(2, '0')).join('');
   }
-  function acc(a){
-    if (a === 'glasses') return `<g fill="none" stroke="#211A15" stroke-width="1.3"><circle cx="-4.2" cy="-30" r="3.2"/><circle cx="4.2" cy="-30" r="3.2"/><path d="M-1 -30h2"/></g>`;
-    if (a === 'headset') return `<path d="M-12 -30 A12 12 0 0 1 12 -30" fill="none" stroke="#211A15" stroke-width="2.4"/><rect x="-14.5" y="-34" width="4.5" height="8" rx="2" fill="#211A15"/><rect x="10" y="-34" width="4.5" height="8" rx="2" fill="#211A15"/><path d="M-12 -27 Q-11 -21 -5 -21" fill="none" stroke="#211A15" stroke-width="1.6"/><circle cx="-4.5" cy="-21" r="1.8" fill="#F66C0C"/>`;
-    if (a === 'headphones') return `<path d="M-12.5 -29 A12.5 12.5 0 0 1 12.5 -29" fill="none" stroke="#F66C0C" stroke-width="3"/><rect x="-16" y="-35" width="6" height="11" rx="3" fill="#211A15"/><rect x="10" y="-35" width="6" height="11" rx="3" fill="#211A15"/>`;
-    if (a === 'pencil')  return `<path d="M8 -43 L14 -31" stroke="#F6A41B" stroke-width="2.6" stroke-linecap="round"/><path d="M14 -31 L15 -29" stroke="#211A15" stroke-width="1.6" stroke-linecap="round"/>`;
-    if (a === 'beanie')  return `<path d="M-12.4 -31 A12.4 12.4 0 0 1 12.4 -31Z" fill="#15616D"/><rect x="-13" y="-34" width="26" height="5.5" rx="2.7" fill="#0F4B54"/><circle cx="0" cy="-45" r="3.4" fill="#F6A41B"/>`;
-    return '';
+  function palette(look){
+    return { H:look.hair, S:look.skin, M:darker(look.skin, .78), E:'#211A15', T:look.shirt, D:darker(look.shirt, .75), P:'#3A3F57', B:'#211A15',
+      K:'#211A15', O:'#F66C0C', Y:'#F6A41B', C:'#15616D', c:'#0F4B54' };
   }
-  function bubble(kind){
-    const wrap = inner => `<rect x="-17" y="-11" width="34" height="20" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><path d="M-4 8.4 L0 14 L4 8.4Z" fill="var(--card)"/>${inner}`;
-    if (kind === 'working') return wrap(`<g class="typing" fill="var(--busy)"><circle cx="-7" cy="-1" r="2.4"/><circle cx="0" cy="-1" r="2.4"/><circle cx="7" cy="-1" r="2.4"/></g>`);
-    if (kind === 'talking') return wrap(`<g stroke="var(--orange)" stroke-width="2.2" stroke-linecap="round"><path d="M-9 -4h18"/><path d="M-9 2h11"/></g>`);
-    if (kind === 'done')    return wrap(`<path d="M-6 -0.5 L-1.5 4 L7 -5" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
-    if (kind === 'blocked') return wrap(`<rect x="-1.4" y="-7" width="2.8" height="8" rx="1.4" fill="var(--alert)"/><circle cx="0" cy="4" r="1.7" fill="var(--alert)"/>`);
-    if (kind === 'waiting') return wrap(`<circle cx="0" cy="-1" r="6" fill="none" stroke="var(--fg)" stroke-width="1.7"/><path d="M0 -4 V-1 L2 0.5" fill="none" stroke="var(--fg)" stroke-width="1.5" stroke-linecap="round"/>`);
-    if (kind === 'coffee')  return wrap(`<rect x="-5" y="-6" width="9" height="10" rx="2" fill="var(--honey)"/><path d="M4 -4 q4 0 4 3 t-4 3" fill="none" stroke="var(--honey)" stroke-width="1.6"/>`);
-    return '';
+  function spriteEls(look, back, walking){
+    const rows = (back ? BACK : FRONT).slice();
+    const st = STYLE[look.style] || {}, ac = ACC[look.acc] || {};
+    Object.entries((back ? st.b : st.f) || {}).forEach(([i, r]) => { rows[i] = r; });
+    Object.entries(ac.rows || {}).forEach(([i, r]) => { rows[i] = r; });
+    if (walking) { rows[14] = STEP[0]; rows[15] = STEP[1]; }
+    const grid = rows.map(r => r.split(''));
+    ((back ? ac.b : ac.f) || []).forEach(([x, y, c]) => { grid[y][x] = c; });
+    const pal = palette(look), by = {};
+    grid.forEach((row, y) => row.forEach((c, x) => {
+      if (!pal[c]) return;
+      (by[c] = by[c] || []).push(`M${x*P-15} ${y*P-48}h${P}v${P}h-${P}z`);
+    }));
+    return Object.entries(by).map(([c, d]) => s('path', { d: d.join(''), fill: pal[c] }));
   }
 
   const actorLayer = document.getElementById('actors');
@@ -446,24 +578,70 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
   ROSTER.forEach(r => {
     const [x, y] = spotXY(home(r.id));
     const g = s('g', { class:'actor', tabindex:'0', role:'button', 'aria-label': r.role });
-    g.innerHTML = `<ellipse cx="0" cy="4" rx="14" ry="4.5" fill="#211A15" opacity=".16"/>
-      <g class="bob">
-        <rect x="-12.5" y="-22" width="25" height="25" rx="11.5" fill="${r.look.shirt}"/>
-        <circle cx="0" cy="-30.5" r="11.6" fill="${r.look.skin}"/>
-        <circle cx="-4.2" cy="-30" r="1.5" fill="#211A15"/><circle cx="4.2" cy="-30" r="1.5" fill="#211A15"/>
-        <path d="M-2.6 -25.2 Q0 -23.4 2.6 -25.2" fill="none" stroke="#211A15" stroke-width="1.2" stroke-linecap="round"/>
-        ${hair(r.look.style, r.look.hair)}${acc(r.look.acc)}
-        <g class="paper" style="display:none"><rect x="6" y="-16" width="11" height="14" rx="1.5" fill="#FFFFFF" stroke="#B99D7C" transform="rotate(12 11 -9)"/></g>
-      </g>
-      <g class="bub" transform="translate(0 -66)"></g>
-      <text class="tag" y="24">${r.role}</text>`;
+    const body = G({ class:'bob px' });
+    const front = G({ class:'front' }), back = G({ class:'back', style:'display:none' });
+    front.append(G({ class:'f-a' }), G({ class:'f-b' }));
+    front.children[0].append(...spriteEls(r.look, false, false));
+    front.children[1].append(...spriteEls(r.look, false, true));
+    back.append(...spriteEls(r.look, true, false));
+    const paper = G({ class:'paper', style:'display:none' });
+    paper.append(R(9, -27, 10, 12, '#FFFFFF', { stroke:'#2B2420', 'stroke-width':1 }), R(11, -24, 6, 2, '#F66C0C'), R(11, -20, 4, 1, '#B9AC9F'));
+    body.append(front, back, paper);
+    const tagBox = R(-30, 5, 60, 16, null, { class:'tagbox', rx:2 });
+    const tagTxt = T(0, 17, r.role, null, { class:'tagtxt' });
+    const bub = G({ class:'bub' });
+    const tagG = add(G({ class:'tag' }), tagBox, tagTxt);
+    g.append(R(-11, -2, 22, 4, 'rgba(0,0,0,.18)', { class:'px' }), body, bub, tagG);
     g.addEventListener('click', () => openAgent(r));
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAgent(r); } });
     actorLayer.append(g);
-    actors[r.id] = { id:r.id, g, bub:g.querySelector('.bub'), paper:g.querySelector('.paper'), x, y, spot:home(r.id), target:home(r.id), path:[], until: performance.now() + 1500 + Math.random()*4000, errand:[], carrying:false, bubKind:null };
+    actors[r.id] = { id:r.id, g, bub, paper, front, back, tagG, tagBox, tagTxt, tagLow:false, face:'front', dy:0, bubKey:'',
+      x, y, spot:home(r.id), target:home(r.id), path:[], until: performance.now() + 1500 + Math.random()*4000, errand:[], carrying:false };
     place(actors[r.id]);
   });
-  function place(a){ a.g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`); }
+  function place(a){ a.g.setAttribute('transform', `translate(${Math.round(a.x)} ${Math.round(a.y)})`); }
+  function fitTags(){
+    for (const a of Object.values(actors)) {
+      let w = 0; try { w = a.tagTxt.getComputedTextLength(); } catch (_) {}
+      if (!w) w = a.tagTxt.textContent.length * 6.4;
+      w = Math.round(w + 12);
+      a.tagBox.setAttribute('x', String(-Math.round(w / 2))); a.tagBox.setAttribute('width', String(w));
+    }
+  }
+  fitTags();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTags).catch(() => {});
+
+  // ---------- the team list beside the scene ----------
+  const DOTC = { working:'#15616D', done:'#2F7D4F', blocked:'#B4400A', waiting:'#A06E0E', idle:'#B9AC9F' };
+  const avatarOf = {};
+  ROSTER.forEach(r => {
+    const svg = s('svg', { class:'av', viewBox:'-15 -48 30 30', 'aria-hidden':'true' });
+    svg.append(...spriteEls(r.look, false, false));
+    avatarOf[r.id] = svg;
+  });
+  const party = document.getElementById('party'), partyToggle = document.getElementById('partyToggle');
+  function setPartyMin(min){
+    party.classList.toggle('min', min);
+    partyToggle.textContent = min ? '›' : '‹';
+    partyToggle.setAttribute('aria-expanded', String(!min));
+    partyToggle.setAttribute('aria-label', min ? 'Show the team list' : 'Collapse the team list');
+  }
+  let partyPref = null; try { partyPref = localStorage.getItem('loaf-party'); } catch (_) {}
+  setPartyMin(partyPref ? partyPref === 'min' : window.matchMedia('(max-width: 640px)').matches);
+  partyToggle.addEventListener('click', () => {
+    const min = !party.classList.contains('min'); setPartyMin(min);
+    try { localStorage.setItem('loaf-party', min ? 'min' : 'open'); } catch (_) {}
+  });
+  function renderParty(){
+    let busy = 0;
+    document.getElementById('partyList').replaceChildren(...ROSTER.map(r => {
+      const st = stateOf((agents[r.id] || {}).state); if (st !== 'idle') busy++;
+      return h('li', null, h('button', { type:'button', class: st === 'working' ? 'busy' : null, title:`${r.role} · ${STATE_LABEL[st]}`,
+          'aria-label':`${r.role}: ${STATE_LABEL[st]}`, style:`--dotc:${DOTC[st]}`, onclick:() => openAgent(r) },
+        avatarOf[r.id].cloneNode(true), h('span', { class:'nm' }, r.role), h('span', { class:'chip-s ' + st }, STATE_LABEL[st].toUpperCase())));
+    }));
+    document.getElementById('partyCount').textContent = `${busy}/${ROSTER.length}`;
+  }
 
   // ---------- behaviour ----------
   function briefingFor(id){
@@ -492,12 +670,12 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
     a.carrying = false;
     const want = wanted(a.id);
     if (want) { if (a.spot !== want) walk(a, want, 2500); else a.until = now + 2500; return; }
-    // free time: mostly at the desk, sometimes a coffee or a stretch
+    // free time: mostly at the desk, sometimes a coffee, the sofa or the water cooler
     if (a.spot !== home(a.id)) { walk(a, home(a.id), rand(9000, 22000)); return; }
     if (Math.random() < .45) walk(a, AMBIENT[Math.floor(Math.random() * AMBIENT.length)], rand(6000, 12000));
     else a.until = now + rand(7000, 16000);
   }
-  const SPEED = 120; // floor units per second
+  const SPEED = 110; // floor units per second
   let lastT = performance.now(), orderT = 0;
   function tick(now){
     const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
@@ -506,6 +684,7 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
         let step = SPEED * dt;
         while (step > 0 && a.path.length) {
           const [tx, ty] = a.path[0], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
+          if (d > .01) a.dy = dy / d;
           if (d <= step) { a.x = tx; a.y = ty; a.path.shift(); step -= d; }
           else { a.x += dx / d * step; a.y += dy / d * step; step = 0; }
         }
@@ -517,46 +696,78 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
     if (now - orderT > 400) { orderT = now; Object.values(actors).sort((p, q) => p.y - q.y).forEach(a => actorLayer.append(a.g)); }
     requestAnimationFrame(tick);
   }
+  const FACES_AWAY = /^(visit:|meet:b|coffee$|cooler$)/;
+  function setBubble(a, kind, text){
+    const key = (kind || '') + '|' + text;
+    if (key === a.bubKey) return; a.bubKey = key;
+    a.bub.replaceChildren(); a.bub.setAttribute('class', 'bub' + (kind ? ' ' + kind : ''));
+    if (!kind) return;
+    const w = kind === 'typing' ? 34 : Math.max(30, Math.round(text.length * 6.3 + 14));
+    const tail = kind === 'blocked' ? '#FCE3D3' : kind === 'done' ? '#E3F1E7' : '#FFFFFF';
+    a.bub.append(R(-Math.round(w / 2), -74, w, 18, null, { class:'bubbox', rx:2 }),
+      s('path', { d:'M-4 -56.5h8l-4 5z', fill:'#2B2420' }), s('path', { d:'M-2.5 -57.4h5l-2.5 3z', fill:tail }));
+    if (kind === 'typing') a.bub.append(add(G({ class:'typing px' }), [-8, -2, 4].map(x => R(x, -67, 4, 4, '#15616D'))));
+    else a.bub.append(T(0, -61, text, null, { class:'bubtxt' }));
+  }
   function dress(a){
-    const st = stateOf((agents[a.id] || {}).state);
-    let kind = null;
-    const moving = a.path.length > 0;
+    const st = stateOf((agents[a.id] || {}).state), moving = a.path.length > 0;
+    const away = moving ? a.dy < -.5 : ((a.spot.startsWith('desk:') && a.id !== 'manager') || FACES_AWAY.test(a.spot));
+    if (away !== (a.face === 'back')) {
+      a.face = away ? 'back' : 'front';
+      a.front.style.display = away ? 'none' : ''; a.back.style.display = away ? '' : 'none';
+    }
+    let kind = null, text = '';
     if (!moving) {
-      if (a.spot.startsWith('meet:')) kind = a.id === 'manager' ? 'talking' : (st === 'working' ? 'working' : null);
-      else if (a.spot === 'coffee') kind = 'coffee';
-      else if (st !== 'idle') kind = st;
-    } else if (st === 'blocked') kind = 'blocked';
-    if (kind !== a.bubKind) { a.bubKind = kind; a.bub.innerHTML = kind ? bubble(kind) : ''; }
+      if (a.spot.startsWith('meet:')) {
+        if (a.id === 'manager') { kind = 'say'; text = 'Here’s the brief'; }
+        else if (st === 'working') { kind = 'say'; text = 'On it'; }
+      } else if (a.spot === 'coffee') { kind = 'say'; text = 'Coffee break'; }
+      else if (st === 'working') { const n = str((agents[a.id] || {}).note); kind = n ? 'say' : 'typing'; text = clip(n, 18); }
+      else if (st === 'done') { kind = 'done'; text = 'Done!'; }
+      else if (st === 'blocked') { kind = 'blocked'; text = 'Need a hand'; }
+      else if (st === 'waiting') { kind = 'say'; text = 'Waiting…'; }
+    } else if (st === 'blocked') { kind = 'blocked'; text = 'Need a hand'; }
+    setBubble(a, kind, text);
+    // in the Mix room the middle seat's name plate drops a line so neighbours don't overlap
+    const low = !moving && /^meet:[tb]2$/.test(a.spot);
+    if (low !== a.tagLow) { a.tagLow = low; a.tagG.setAttribute('transform', low ? 'translate(0 17)' : ''); }
     a.paper.style.display = a.carrying ? '' : 'none';
   }
   function refreshScene(){
-    // laptops glow for whoever is working at their own desk
+    // screens glow for whoever is working at their own desk
     document.querySelectorAll('.laptop').forEach(l => {
       const id = l.getAttribute('data-owner'), a = actors[id];
       l.classList.toggle('on', !!a && stateOf((agents[id] || {}).state) === 'working' && a.spot === home(id) && !a.path.length);
     });
     document.getElementById('coffeeBar').classList.toggle('coffee-on', Object.values(actors).some(a => a.spot === 'coffee' || a.target === 'coffee'));
+    // the Mix → Bake board on the wall
+    for (const st of STAGES) {
+      const n = jobs.filter(j => j.stage === st.key).length;
+      stageBars[st.key].setAttribute('width', String(Math.min(60, n * 12)));
+      stageCounts[st.key].textContent = String(n);
+    }
     // the briefing card on the meeting table
     const b = jobs.find(j => j.stage === 'mix' || j.stage === 'knead');
     document.getElementById('briefClient').textContent = b ? clip(b.client, 18) : 'No briefing now';
-    document.getElementById('briefTitle').textContent = b ? clip(b.title || b.id, 16) : '';
-    document.getElementById('brief').dataset.job = b ? b.id : '';
-    // the Ready shelf: jobs waiting for Waseem's OK
+    document.getElementById('briefTitle').textContent = b ? clip(b.title || b.id, 17) : '';
+    brief.dataset.job = b ? b.id : '';
+    // the Ready rack: jobs waiting for Waseem's OK
     const tray = document.getElementById('tray'); tray.replaceChildren();
     jobs.filter(j => j.stage === 'bake').slice(0, 5).forEach((j, i) => {
-      const y = 410 + i * 50;
-      const g = s('g', { class:'hot', tabindex:'0', role:'button', 'aria-label': 'Ready: ' + str(j.title) });
-      g.append(s('rect', { class:'card', x:878, y, width:86, height:42, rx:7, fill:'var(--card)', stroke:'var(--line)', 'stroke-width':2 }),
-        s('text', { x:887, y:y+17, style:'font-size:10px;fill:var(--muted)' }, clip(j.client, 13)),
-        s('text', { x:887, y:y+33, style:'font-size:12px;font-weight:600;fill:var(--fg)' }, clip(j.title || j.id, 11)));
-      if (j.waiting_on === 'Waseem') g.append(s('circle', { cx:956, cy:y+9, r:5, fill:'var(--orange)' }));
+      const y = 360 + i * 54;
+      const g = G({ class:'hot', tabindex:'0', role:'button', 'aria-label':'Ready: ' + str(j.title || j.id) });
+      g.append(R(889, y, 92, 44, '#FFFDF8', { class:'card px', stroke:'#2B2420', 'stroke-width':2, rx:3 }), R(889, y, 5, 44, '#F66C0C', { class:'px' }),
+        T(899, y + 17, clip(j.client, 13), 'font-size:10px;fill:#6E645C'),
+        T(899, y + 33, clip(j.title || j.id, 12), 'font-size:12px;fill:#211A15'));
+      if (j.waiting_on === 'Waseem') g.append(R(968, y + 5, 8, 8, '#F66C0C', { class:'px' }));
       g.addEventListener('click', () => openJob(j.id));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openJob(j.id); } });
       tray.append(g);
     });
   }
   setInterval(refreshScene, 700);
-  const brief = document.getElementById('brief');
   brief.addEventListener('click', () => { if (brief.dataset.job) openJob(brief.dataset.job); });
+  brief.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && brief.dataset.job) { e.preventDefault(); openJob(brief.dataset.job); } });
   requestAnimationFrame(tick);
 
   // hand-offs: when someone finishes, they carry the work to the next person (or to the Ready shelf)
@@ -658,7 +869,7 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
         h('span', { class:'meta' }, [kind, job ? str(job.title) : null, ago(n.created)].filter(Boolean).join(' · ')));
     }));
   }
-  const renderAll = () => { renderRoll(); renderBoard(); renderNotes(); refreshScene(); };
+  const renderAll = () => { renderParty(); renderRoll(); renderBoard(); renderNotes(); refreshScene(); };
 
   // ---------- detail sheet ----------
   const sheet = document.getElementById('sheet'), sheetBody = document.getElementById('sheetBody');
@@ -675,7 +886,7 @@ dialog::backdrop{background:rgba(23,18,15,.55)}
     const a = agents[r.id] || {}, st = stateOf(a.state);
     const job = a.task_id ? jobs.find(j => j.id === a.task_id) : null;
     const act = actors[r.id];
-    const where = act ? ({ coffee:'At the coffee bar', sofa:'On the sofa', window:'By the window', tray:'At the Ready shelf' }[act.spot]
+    const where = act ? ({ coffee:'At the coffee bar', sofa:'On the sofa', cooler:'At the water cooler', tray:'At the Ready rack' }[act.spot]
       || (act.spot.startsWith('meet:') ? 'In the Mix room' : act.spot.startsWith('visit:') ? 'At a colleague’s desk' : 'At their desk')) : '';
     openSheet(r.role, r.unit,
       h('dl', { class:'kv' },
