@@ -1,0 +1,38 @@
+{
+  "_help": "Template for a pitch, proposal or campaign strategy. The Translator fills it and writes jobs/<task_id>/spec.json, dropping all _help fields. Unknown facts stay null and get an open_questions entry.",
+  "task_id": "<client-slug>-pitch-<YYYY>-W<ww>",
+  "type": "pitch",
+  "rev": 1,
+  "client": "<Client name, as in the vault, or a prospect name>",
+  "client_note": "Clients/<Client>.md",
+  "inputs": [],
+  "is_prospect": false,
+  "assigned_to": ["strategist"],
+
+  "goal": "<What the client wants to achieve, in one sentence>",
+  "problem": null,
+  "audience": null,
+  "markets": ["Lebanon"],
+  "budget_range": null,
+  "timeline": { "pitch_date": null, "campaign_start": null, "campaign_end": null },
+  "competitors": [],
+
+  "deliverables": [
+    { "format": "strategy_doc", "file": "strategy.md" },
+    { "format": "deck", "file": "deck.pptx", "slides": "10-14" }
+  ],
+  "_help_branding": "loaf (Loaf's own pitch or proposal) | client (a strategy deck in the client's look)",
+  "branding": "loaf",
+  "output_language": "en",
+
+  "brand": { "colors": null, "fonts": null, "logo": null, "tone": null, "do": [], "dont": [] },
+
+  "creative_intent": "<Plain sentences: what the client must feel when they see this, what to lead with, and what to avoid.>",
+  "references": [],
+
+  "done_when": "strategy.md with 2-3 routes and one recommended, plus the deck (if asked) following Mix → Knead → Rise → Bake, checked by the Manager against the brand and the client note.",
+
+  "assumptions": [],
+  "open_questions": [],
+  "revisions": []
+}

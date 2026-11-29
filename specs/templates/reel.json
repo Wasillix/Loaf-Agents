@@ -1,0 +1,35 @@
+{
+  "_help": "Template for a reel or promo video. The Translator fills it and writes jobs/<task_id>/spec.json, dropping all _help fields. Unknown facts stay null and get an open_questions entry.",
+  "task_id": "<client-slug>-reel-<YYYY>-W<ww>",
+  "type": "reel",
+  "rev": 1,
+  "client": "<Client name, as in the vault>",
+  "client_note": "Clients/<Client>.md",
+  "inputs": [],
+  "assigned_to": ["video-editor"],
+
+  "_help_mode": "edit = footage exists (talking head, client clip, drone). generate = shot list + AI video prompts for footage that doesn't exist yet.",
+  "mode": "edit",
+  "footage": [
+    { "path": null, "what": null }
+  ],
+  "duration_s": 30,
+  "aspect": "9:16",
+  "platforms": ["instagram_reels"],
+  "output_language": "en+ar",
+  "arabic_register": "ar-LB",
+  "captions": true,
+  "music": null,
+  "voiceover": null,
+
+  "brand": { "colors": null, "fonts": null, "logo": null, "tone": null, "do": [], "dont": [] },
+
+  "creative_intent": "<Plain sentences: the feeling, the hook in the first 2 seconds, the pace, and what to avoid.>",
+  "references": [],
+
+  "done_when": "Edit mode: a 9:16 export at the stated duration with captions checked frame by frame. Generate mode: shot list plus one prompt per AI shot. Both checked by the Manager against the brand.",
+
+  "assumptions": [],
+  "open_questions": [],
+  "revisions": []
+}

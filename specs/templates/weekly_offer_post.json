@@ -1,0 +1,49 @@
+{
+  "_help": "Template for a weekly offer post. The Translator fills it and writes jobs/<task_id>/spec.json, dropping all _help fields. Unknown facts stay null and get an open_questions entry.",
+  "task_id": "<client-slug>-weekly-offer-<YYYY>-W<ww>",
+  "type": "weekly_offer_post",
+  "rev": 1,
+  "client": "<Client name, as in the vault>",
+  "client_note": "Clients/<Client>.md",
+  "inputs": [],
+  "assigned_to": ["copywriter", "designer"],
+
+  "offer": {
+    "_help": "One entry per product on offer. Prices exactly as the client gives them, with currency.",
+    "is_sample": false,
+    "items": [
+      { "name_en": null, "name_ar": null, "old_price": null, "new_price": null, "currency": "USD", "image": null }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "where": "<all branches | specific branches | online>",
+    "terms": null
+  },
+
+  "deliverables": [
+    { "format": "instagram_post", "size": "1080x1350", "count": 1 },
+    { "format": "story", "size": "1080x1920", "count": 1 }
+  ],
+  "copy_options": 3,
+  "output_language": "en+ar",
+  "_help_arabic_register": "msa | ar-LB (Lebanese colloquial). Supermarket offers usually suit ar-LB.",
+  "arabic_register": "ar-LB",
+
+  "brand": {
+    "colors": null,
+    "fonts": null,
+    "logo": null,
+    "tone": null,
+    "do": [],
+    "dont": []
+  },
+
+  "creative_intent": "<Plain sentences: the feeling, what to emphasise, and what to avoid. Reference past weeks that worked.>",
+  "references": [],
+
+  "done_when": "<copy_options> caption options (EN + AR) and one visual per option per deliverable format, prices matching the spec exactly, checked by the Manager against the client's brand.",
+
+  "assumptions": [],
+  "open_questions": [],
+  "revisions": []
+}

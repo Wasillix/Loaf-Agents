@@ -1,0 +1,55 @@
+{
+  "_help": "Template for a Diwan Market offers job (weekend, weekly or seasonal). It follows the client's playbook: D:\\Diwan\\Claude outputs\\Pipeline\\Diwan-Weekly-Offers-Playbook.md. The playbook wins over every team default (layout, fonts, caption voice). The Translator fills this from the intake and writes jobs/<task_id>/spec.json, dropping all _help fields.",
+  "task_id": "diwan-offers-<TAG>",
+  "_help_task_id": "Use the playbook's file tag, e.g. diwan-offers-Weekend-4-7Dec",
+  "type": "diwan_offers",
+  "rev": 1,
+  "client": "Diwan Market",
+  "client_note": "Clients/Diwan Market.md",
+  "playbook": "D:\\Diwan\\Claude outputs\\Pipeline\\Diwan-Weekly-Offers-Playbook.md",
+  "toolkit": "<jobs/<task_id>/rev<N>/build/: newest Diwan-Weekend-*_build.zip (has build_full.py + cards2.py) laid over a full one, plus Teshrin fonts; see CLAUDE.md. Not Diwan-FR (Fresh & Ready).>",
+  "brand_files": "D:\\00 Claude\\Obsidian Vault\\Vault\\Branding\\Diwan Market\\",
+  "inputs": [],
+  "assigned_to": ["designer", "copywriter"],
+
+  "offer_name": { "ar": null, "en": null },
+  "dates": { "ar": null, "en": null, "from": null, "to": null },
+  "tag": null,
+
+  "_help_intake": "The playbook's Section 3 checklist. Anything missing that blocks the work goes in open_questions; assume and flag everything else.",
+  "intake": {
+    "offer_sheet": null,
+    "produce_price_list": null,
+    "new_images_folder": "D:\\Diwan\\005 - FMCG Items\\001 - Isolated Items\\",
+    "added_removed_items": null,
+    "branches_confirmed": false,
+    "app_links_confirmed": false
+  },
+
+  "_help_deliverables": "Playbook Section 2. Short offers may only need the carousel, caption and video.",
+  "deliverables": {
+    "interactive_pdf": true,
+    "flyer_pngs_2x": true,
+    "mobile_html": true,
+    "design_canvas": false,
+    "instagram_carousel": true,
+    "caption": true,
+    "slides_16x9": true,
+    "slideshow_mp4": true
+  },
+
+  "brand": {
+    "colors": { "red": "#A41919", "story_red": "#A41C1B", "mobile_bg": "#F0ECE5" },
+    "fonts": { "arabic": "Teshrin (D:\\Diwan\\Fonts)", "english": "Myriad Pro" },
+    "handle": "@diwan.market",
+    "hashtags": ["#ديوان_ماركت", "#توفير_بطووول", "#DiwanMarket"],
+    "voice": "Loud, local, Lebanese Arabic first. Caption: no items or prices; dates + swipe + app CTA + توفير بطووول!",
+    "standing_rules": "Playbook Section 4 + glossary Section 9. Read them; don't restate from memory."
+  },
+
+  "done_when": "Every item on the sheet appears on a card, and the playbook's QA checklist (Section 7) passes in full. The Manager has reviewed every page by eye on a contact sheet. Exports are named Diwan-<TAG>_… and written to the job folder; copying to D:\\Diwan\\Claude outputs\\ happens only after Waseem approves.",
+
+  "assumptions": [],
+  "open_questions": [],
+  "revisions": []
+}

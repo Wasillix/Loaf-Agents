@@ -1,0 +1,978 @@
+<title>Loaf / Agents Office</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar"]}</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: a live miniature of the studio, seen from above. The scene comes first, then your note box and the roll call, then the job board in Loaf's four steps. */
+:root{
+  --orange:#F66C0C; --crust:#211A15; --flour:#FAF5EE; --steam:#15616D; --honey:#F6A41B; --ash:#6E645C; --dough:#ECE3D8;
+  --bg:#FAF5EE; --fg:#211A15; --muted:#6E645C; --line:#E6DACB; --card:#FFFDF9; --panel:#F3EBDF;
+  --floor:#EFE3D2; --floor-line:#E5D6C2; --room:#F7EFE4; --tile:#EDE6DC; --tile-line:#E2D8CB; --rug:#E8D6BF;
+  --wall:#211A15; --glass:#9DC3C8; --window:#CFE6EA;
+  --desk:#D8C3A6; --desk-edge:#B99D7C; --chair:#CDBBA4; --laptop:#3A302A; --screen-on:#BFE3E8;
+  --leaf:#4E7D5B; --pot:#B8673A; --tag-halo:#FAF5EE;
+  --ok:#2F7D4F; --ok-bg:#E3F1E7; --warn-bg:#FDEBC8; --alert:#B4400A; --alert-bg:#FCE3D3; --busy:#15616D; --busy-bg:#D8ECEE;
+  --display:'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --text:'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --r-card:16px; --r-pill:999px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17120F; --fg:#FAF5EE; --muted:#B9AC9F; --line:#3A2F27; --card:#231B16; --panel:#1E1713;
+  --floor:#2A211B; --floor-line:#31271F; --room:#30261F; --tile:#2C241E; --tile-line:#352B23; --rug:#3A2D23;
+  --wall:#0B0806; --glass:#3F6A70; --window:#2E4A50;
+  --desk:#6A5644; --desk-edge:#7E6852; --chair:#4D3F34; --laptop:#0E0B09; --screen-on:#5FB2BE;
+  --leaf:#6FA77E; --pot:#9A5530; --tag-halo:#17120F;
+  --ok:#6CCB93; --ok-bg:#1E3326; --warn-bg:#3A2E14; --alert:#FF9A5E; --alert-bg:#3B2217; --busy:#7FC7D1; --busy-bg:#163236;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#17120F; --fg:#FAF5EE; --muted:#B9AC9F; --line:#3A2F27; --card:#231B16; --panel:#1E1713;
+  --floor:#2A211B; --floor-line:#31271F; --room:#30261F; --tile:#2C241E; --tile-line:#352B23; --rug:#3A2D23;
+  --wall:#0B0806; --glass:#3F6A70; --window:#2E4A50;
+  --desk:#6A5644; --desk-edge:#7E6852; --chair:#4D3F34; --laptop:#0E0B09; --screen-on:#5FB2BE;
+  --leaf:#6FA77E; --pot:#9A5530; --tag-halo:#17120F;
+  --ok:#6CCB93; --ok-bg:#1E3326; --warn-bg:#3A2E14; --alert:#FF9A5E; --alert-bg:#3B2217; --busy:#7FC7D1; --busy-bg:#163236;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--text);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;line-height:1.15}
+h2{font-size:22px}
+.eyebrow{font:500 11px/1.2 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font:600 20px/1 var(--text);letter-spacing:-.01em}
+.brand .slash{color:var(--orange);font-weight:300}
+.status{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.live.on .dot{background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
+.live.off .dot{background:var(--alert)}
+
+/* the scene */
+.scene-wrap{background:var(--panel);border-radius:22px;padding:10px;overflow-x:auto}
+#scene{display:block;width:100%;min-width:720px;height:auto}
+#scene text{font-family:var(--text)}
+.lbl{font-size:13px;font-weight:600;letter-spacing:.12em;fill:var(--muted)}
+.plate{font-size:13px;font-weight:500;fill:var(--muted)}
+.tag{font-size:14px;font-weight:600;fill:var(--fg);paint-order:stroke;stroke:var(--tag-halo);stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+.actor{cursor:pointer}
+.actor:hover .tag{fill:var(--orange)}
+.actor.walking .bob{animation:bob .32s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.typing circle{animation:blink 1.2s infinite}
+.typing circle:nth-child(2){animation-delay:.2s}.typing circle:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.laptop .scr{fill:var(--laptop);transition:fill .4s}
+.laptop.on .scr{fill:var(--screen-on)}
+.laptop.on .glow{animation:glow 1.6s ease-in-out infinite}
+.laptop .glow{opacity:0}
+@keyframes glow{50%{opacity:.9}0%,100%{opacity:.35}}
+.steam path{opacity:0}
+.coffee-on .steam path{animation:rise 2.4s ease-out infinite}
+.coffee-on .steam path:nth-child(2){animation-delay:1.2s}
+@keyframes rise{0%{opacity:0;transform:translateY(3px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-9px)}}
+.hot{cursor:pointer}
+.hot:hover rect.card{stroke:var(--orange)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+
+/* lower panels */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;display:grid;gap:14px;align-content:start;min-width:0}
+.panel p.hint{margin:0;font-size:13px;color:var(--muted)}
+.compose{display:grid;gap:10px}
+.compose textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px;background:var(--bg);max-width:100%}
+.btn{border:0;border-radius:var(--r-pill);padding:9px 18px;font-weight:500;background:var(--orange);color:var(--crust)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.list .txt{overflow-wrap:anywhere}
+.list .meta{grid-column:1 / -1;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.roll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.roll button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:var(--panel)}
+.roll button:hover{outline:1px solid var(--line)}
+.roll .role{font:600 16px/1.2 var(--display)}
+.roll .unit{font-size:12px;color:var(--muted)}
+.roll .now{grid-column:1 / -1;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.roll .soon{opacity:.6}
+
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;align-self:start}
+.s-working{background:var(--busy-bg);color:var(--busy)}
+.s-done,.s-picked_up{background:var(--ok-bg);color:var(--ok)}
+.s-waiting,.s-new{background:var(--warn-bg);color:var(--fg)}
+.s-blocked{background:var(--alert-bg);color:var(--alert)}
+.s-idle{background:var(--line);color:var(--muted)}
+.needs{background:var(--orange);color:var(--crust)}
+
+/* board */
+.board-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.board-wrap{overflow-x:auto;padding:2px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:14px;min-width:960px}
+@media (min-width:1000px){.board{min-width:0}}
+.col{background:var(--panel);border-radius:var(--r-card);padding:14px;display:grid;gap:10px;align-content:start;min-height:150px}
+.col-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col-head h3{font-size:18px}
+.col-head span{font-size:12px;color:var(--muted)}
+.col .what{font-size:12px;color:var(--muted);margin:-4px 0 2px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;text-align:left;width:100%;min-width:0}
+.job:hover{border-color:var(--orange)}
+.job .client{font-size:12px;color:var(--muted)}
+.job .title{font:600 16px/1.25 var(--display);overflow-wrap:anywhere}
+.job .note{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.job .foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty-col{font-size:13px;color:var(--muted);padding:6px 2px}
+
+/* detail sheet */
+dialog{border:0;padding:0;border-radius:20px;background:var(--card);color:var(--fg);width:min(640px, calc(100vw - 32px));max-height:min(86vh, 900px)}
+dialog::backdrop{background:rgba(23,18,15,.55)}
+.sheet{padding:22px;display:grid;gap:16px}
+.sheet-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.x{border:0;background:var(--panel);border-radius:50%;width:36px;height:36px;font-size:18px;line-height:1;flex:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.files a{display:grid;gap:4px;text-decoration:none;color:inherit;font-size:12px}
+.files img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);aspect-ratio:4/5;object-fit:cover}
+.crew{display:flex;flex-wrap:wrap;gap:6px}
+.decide{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.decide textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 4px 3px 12px;font-size:12px;overflow-wrap:anywhere}
+.chip button{border:0;background:transparent;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;color:var(--muted)}
+.chip button:hover{background:var(--line)}
+.att{display:flex;flex-wrap:wrap;gap:6px;grid-column:1 / -1}
+.att a{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--fg);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 8px 3px 3px;max-width:100%}
+.att a:hover{border-color:var(--orange)}
+.att img{width:40px;height:40px;object-fit:cover;border-radius:7px;background:var(--line)}
+.btn.sm{padding:6px 14px;font-size:13px}
+.att .ext{width:40px;height:40px;border-radius:7px;background:var(--dough);color:#211A15;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:.06em}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>Loaf <span class="slash">/</span> Agents</b><span class="eyebrow">The office, live</span></div>
+    <div class="status">
+      <span id="beirut">Beirut</span>
+      <span class="live" id="live"><span class="dot"></span><span id="liveText">Connecting…</span></span>
+      <button class="btn sm" id="alertsBtn" type="button" hidden>Turn on alerts</button>
+      <button class="btn sm" id="installBtn" type="button" hidden>Install as app</button>
+    </div>
+  </header>
+
+  <div class="scene-wrap">
+    <svg id="scene" viewBox="0 0 1000 700" role="img" aria-label="Miniature of the Loaf / Agents office. Tap a person to see what they are doing.">
+      <defs>
+        <pattern id="boards" width="1000" height="34" patternUnits="userSpaceOnUse"><rect width="1000" height="34" fill="var(--floor)"/><path d="M0 33.5H1000" stroke="var(--floor-line)" stroke-width="1.5"/></pattern>
+        <pattern id="tiles" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="var(--tile)"/><path d="M29.5 0V30M0 29.5H30" stroke="var(--tile-line)"/></pattern>
+      </defs>
+
+      <!-- floors -->
+      <rect x="10" y="10" width="980" height="680" rx="18" fill="url(#boards)"/>
+      <rect x="15" y="15" width="365" height="255" fill="var(--room)"/>
+      <rect x="620" y="15" width="365" height="255" fill="var(--room)"/>
+      <rect x="380" y="15" width="240" height="255" fill="url(#tiles)"/>
+      <rect x="30" y="292" width="940" height="46" rx="23" fill="var(--rug)"/>
+      <text x="500" y="320" text-anchor="middle" class="lbl" style="letter-spacing:.5em;font-size:12px">MIX · KNEAD · RISE · BAKE</text>
+
+      <!-- windows (tinted by Beirut time) -->
+      <g id="windows" fill="var(--window)">
+        <rect x="60" y="6" width="120" height="9" rx="3"/><rect x="200" y="6" width="120" height="9" rx="3"/>
+        <rect x="680" y="6" width="120" height="9" rx="3"/><rect x="820" y="6" width="120" height="9" rx="3"/>
+        <rect x="6" y="420" width="9" height="160" rx="3"/><rect x="985" y="300" width="9" height="40" rx="3"/>
+      </g>
+
+      <!-- MIX ROOM (meeting) -->
+      <text x="32" y="44" class="lbl">MIX ROOM</text>
+      <g fill="var(--chair)">
+        <circle cx="60" cy="140" r="15"/>
+        <circle cx="130" cy="215" r="14"/><circle cx="200" cy="215" r="14"/><circle cx="270" cy="215" r="14"/>
+        <circle cx="130" cy="65" r="14"/><circle cx="200" cy="65" r="14"/><circle cx="270" cy="65" r="14"/>
+      </g>
+      <rect x="95" y="92" width="210" height="96" rx="46" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
+      <g id="brief" class="hot" tabindex="0" role="button" aria-label="Current briefing">
+        <rect class="card" x="135" y="113" width="130" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="135" y="113" width="6" height="54" rx="3" fill="var(--orange)"/>
+        <text id="briefClient" x="150" y="134" style="font-size:11px;fill:var(--muted)">No briefing now</text>
+        <text id="briefTitle" x="150" y="154" style="font-size:13px;font-weight:600;fill:var(--fg)"></text>
+      </g>
+      <rect x="352" y="70" width="12" height="140" rx="4" fill="var(--wall)"/>
+      <rect x="355" y="76" width="6" height="128" rx="2" fill="var(--orange)" opacity=".85"/>
+
+      <!-- KITCHEN with brand wall -->
+      <rect x="398" y="26" width="204" height="64" rx="12" fill="var(--orange)"/>
+      <text x="500" y="66" text-anchor="middle" style="font-size:24px;font-weight:600;fill:#211A15">Loaf / Agents</text>
+      <g id="clock" transform="translate(585 130)">
+        <circle r="19" fill="var(--card)" stroke="var(--wall)" stroke-width="3"/>
+        <line id="hourHand" x1="0" y1="0" x2="0" y2="-9" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/>
+        <line id="minHand" x1="0" y1="0" x2="0" y2="-14" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
+        <circle r="2.2" fill="var(--fg)"/>
+      </g>
+      <g id="coffeeBar">
+        <rect x="398" y="140" width="110" height="36" rx="8" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
+        <rect x="408" y="145" width="26" height="26" rx="5" fill="var(--wall)"/>
+        <circle cx="421" cy="158" r="5" fill="var(--orange)"/>
+        <rect x="446" y="151" width="12" height="13" rx="3" fill="var(--flour)" stroke="var(--desk-edge)"/>
+        <rect x="466" y="151" width="12" height="13" rx="3" fill="var(--flour)" stroke="var(--desk-edge)"/>
+        <g class="steam" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"><path d="M449 146 q-3 -4 0 -8"/><path d="M455 146 q3 -4 0 -8"/></g>
+      </g>
+      <rect x="520" y="196" width="88" height="34" rx="14" fill="var(--steam)" opacity=".85"/>
+      <rect x="526" y="190" width="76" height="12" rx="6" fill="var(--steam)"/>
+      <g class="plant" transform="translate(400 250)"><circle r="11" fill="var(--pot)"/><circle cx="-6" cy="-6" r="8" fill="var(--leaf)"/><circle cx="6" cy="-8" r="9" fill="var(--leaf)"/><circle cx="0" cy="-15" r="7" fill="var(--leaf)"/></g>
+
+      <!-- MANAGER'S OFFICE -->
+      <text x="642" y="44" class="lbl">MANAGER</text>
+      <rect x="628" y="60" width="16" height="160" rx="4" fill="var(--desk-edge)"/>
+      <g fill="var(--orange)" opacity=".8"><rect x="631" y="70" width="10" height="18" rx="2"/><rect x="631" y="96" width="10" height="26" rx="2" fill="var(--steam)"/><rect x="631" y="130" width="10" height="16" rx="2" fill="var(--honey)"/><rect x="631" y="160" width="10" height="30" rx="2"/></g>
+      <circle cx="800" cy="100" r="16" fill="var(--chair)"/>
+      <rect x="722" y="118" width="156" height="54" rx="9" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
+      <g class="laptop" data-owner="manager"><rect class="scr" x="781" y="123" width="38" height="24" rx="3"/><rect class="glow" x="786" y="128" width="22" height="3" rx="1.5" fill="var(--orange)"/></g>
+      <rect x="840" y="130" width="22" height="28" rx="3" fill="var(--card)" stroke="var(--desk-edge)"/>
+      <circle cx="770" cy="205" r="13" fill="var(--chair)"/><circle cx="830" cy="205" r="13" fill="var(--chair)"/>
+      <g class="plant" transform="translate(955 48)"><circle r="12" fill="var(--pot)"/><circle cx="-7" cy="-5" r="9" fill="var(--leaf)"/><circle cx="7" cy="-7" r="10" fill="var(--leaf)"/><circle cx="0" cy="-15" r="8" fill="var(--leaf)"/></g>
+
+      <!-- walls: outer, then glass rooms -->
+      <rect x="10" y="10" width="980" height="680" rx="18" fill="none" stroke="var(--wall)" stroke-width="10"/>
+      <g stroke="var(--glass)" stroke-width="6" stroke-linecap="round">
+        <path d="M380 15V270"/><path d="M15 270H168"/><path d="M232 270H380"/>
+        <path d="M620 15V270"/><path d="M620 270H758"/><path d="M822 270H985"/>
+      </g>
+
+      <!-- OPEN PLAN desks are drawn by script (#desks) -->
+      <g id="desks"></g>
+
+      <!-- READY shelf -->
+      <rect x="868" y="372" width="106" height="300" rx="12" fill="var(--desk)" stroke="var(--desk-edge)" stroke-width="2"/>
+      <text x="921" y="396" text-anchor="middle" class="lbl" style="font-size:11px">READY FOR YOU</text>
+      <g id="tray"></g>
+      <g class="plant" transform="translate(40 668)"><circle r="12" fill="var(--pot)"/><circle cx="-7" cy="-6" r="9" fill="var(--leaf)"/><circle cx="7" cy="-8" r="10" fill="var(--leaf)"/><circle cx="0" cy="-16" r="8" fill="var(--leaf)"/></g>
+
+      <!-- people -->
+      <g id="actors"></g>
+    </svg>
+  </div>
+
+  <div class="duo">
+    <section class="panel" aria-label="Leave a note for the Manager">
+      <div><div class="eyebrow">For the Manager</div><h2 style="margin-top:6px">Leave a note</h2></div>
+      <p class="hint">A new request, a change, or a rerun, with any files the team needs: photos, logos, PDFs, decks, briefs, short clips. The Manager picks up unread notes at the start of each session. To talk back and forth, open this project's session in the Claude app.</p>
+      <form class="compose" id="compose">
+        <label class="eyebrow" for="noteText">Your note</label>
+        <textarea id="noteText" placeholder="e.g. Diwan offer for next week: rice 5kg, sunflower oil, dates. Same warm look as last time."></textarea>
+        <div class="chips" id="composeChips"></div>
+        <div class="row">
+          <select id="noteJob" aria-label="About which job"><option value="">New request</option></select>
+          <span id="attachSlot"></span>
+          <button class="btn" id="sendBtn" type="submit">Send to Manager</button>
+          <span id="sendMsg" class="eyebrow" role="status"></span>
+        </div>
+      </form>
+      <ul class="list" id="sent"></ul>
+    </section>
+    <section class="panel" aria-label="Who is doing what">
+      <div><div class="eyebrow">Roll call</div><h2 style="margin-top:6px">Who's doing what</h2></div>
+      <ul class="roll" id="roll"></ul>
+    </section>
+  </div>
+
+  <section style="display:grid;gap:14px" aria-label="Job board">
+    <div class="board-head">
+      <div><div class="eyebrow">How we work</div><h2 style="margin-top:6px">Mix, Knead, Rise, Bake</h2></div>
+      <span class="eyebrow" id="doneLine"></span>
+    </div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+  </section>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
+
+<script>
+(() => {
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  // ---------- who sits where (live state comes from the data store) ----------
+  const ROSTER = [
+    { id:'manager',    role:'Manager',    unit:'Loaf / Agents', look:{skin:'#C68863', hair:'#2A1D16', style:'short', shirt:'#15616D', acc:'headset'} },
+    { id:'translator', role:'Translator', unit:'Loaf / Agents', look:{skin:'#E1B08A', hair:'#6B3F25', style:'bun',   shirt:'#6E645C', acc:'glasses'} },
+    { id:'copywriter', role:'Copywriter', unit:'Loaf / Media',  look:{skin:'#A86F4C', hair:'#1C1410', style:'curly', shirt:'#F6A41B', acc:'pencil'} },
+    { id:'designer',   role:'Designer',   unit:'Loaf / Studio', look:{skin:'#F0C9A5', hair:'#3B2A20', style:'long',  shirt:'#F66C0C', acc:'beanie'} },
+    { id:'strategist', role:'Strategist', unit:'Loaf / Strategy', look:{skin:'#8D5A3B', hair:'#8A817A', style:'short', shirt:'#5A3A28', acc:'none'} },
+    { id:'video-editor', role:'Video Editor', unit:'Loaf / Motion', look:{skin:'#D9A47E', hair:'#1F1712', style:'buzz', shirt:'#2F5D50', acc:'headphones'} },
+    { id:'publisher',  role:'Publisher',  unit:'Loaf / Media', look:{skin:'#B97A56', hair:'#8C3B1E', style:'curly', shirt:'#8C4A2F', acc:'none'} },
+  ];
+  const PLANNED = [];
+  const STAGES = [
+    { key:'mix',   name:'Mix',   what:'You brief the Manager' },
+    { key:'knead', name:'Knead', what:'Spec written, questions answered' },
+    { key:'rise',  name:'Rise',  what:'The team is making it' },
+    { key:'bake',  name:'Bake',  what:'Checked, waiting for your OK' },
+  ];
+  const STATE_LABEL = { working:'Working', done:'Done', waiting:'Waiting', blocked:'Blocked', idle:'Free' };
+
+  // ---------- floor plan: every spot is a path from the hallway (y = 315) ----------
+  const HALL = 315, ROW1 = 410, ROW2 = 560;
+  const DESK_SLOTS = { translator:[150,ROW1], copywriter:[400,ROW1], designer:[650,ROW1], strategist:[150,ROW2], 'video-editor':[400,ROW2], publisher:[650,ROW2] };
+  const SP = {
+    'desk:manager':  [[790,HALL],[790,242],[905,242],[905,100],[800,100]],
+    'visit:manager': [[790,HALL],[790,242],[830,222]],
+    'meet:head':     [[200,HALL],[200,245],[60,245],[60,140]],
+    'meet:b1':       [[200,HALL],[200,245],[130,215]],
+    'meet:b2':       [[200,HALL],[200,245],[200,215]],
+    'meet:b3':       [[200,HALL],[200,245],[270,215]],
+    'meet:t1':       [[200,HALL],[200,245],[340,245],[340,65],[130,65]],
+    'meet:t2':       [[200,HALL],[200,245],[340,245],[340,65],[200,65]],
+    'meet:t3':       [[200,HALL],[200,245],[340,245],[340,65],[270,65]],
+    'coffee':        [[455,HALL],[455,212]],
+    'sofa':          [[565,HALL],[565,250]],
+    'window':        [[60,HALL],[40,HALL],[40,500]],
+    'tray':          [[835,HALL],[835,520]],
+  };
+  for (const [id,[x,y]] of Object.entries(DESK_SLOTS)) {
+    if (y === ROW1) { SP['desk:'+id] = [[x,HALL],[x,y]]; SP['visit:'+id] = [[x+112,HALL],[x+112,y+6]]; }
+    else { SP['desk:'+id] = [[x+125,HALL],[x+125,y],[x,y]]; SP['visit:'+id] = [[x+125,HALL],[x+125,y],[x+105,y+6]]; }
+  }
+  const MEET_SEAT = { manager:'meet:head', translator:'meet:b1', copywriter:'meet:t1', designer:'meet:t2', strategist:'meet:b2', 'video-editor':'meet:t3', publisher:'meet:b3' };
+  const AMBIENT = ['coffee','coffee','sofa','window'];
+  const home = id => 'desk:' + id;
+  const spotXY = s => SP[s][SP[s].length - 1];
+  function route(from, to){
+    if (from === to) return [];
+    return [...SP[from].slice(0, -1).reverse(), ...SP[to]];
+  }
+
+  // ---------- live data ----------
+  let agents = {}, jobs = [], notes = [], db = null, canWrite = null, synced = false;
+  const lastState = {};
+
+  // ---------- DOM helpers (all data goes in as text) ----------
+  function h(tag, attrs, ...kids){
+    const el = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  function s(tag, attrs, ...kids){
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [k,v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+    for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const str = v => (v == null ? '' : String(v));
+  const clip = (t, n) => { t = str(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const stateOf = v => (STATE_LABEL[v] ? v : 'idle');
+  const safeUrl = u => (typeof u === 'string' && (u.startsWith('https://') || u.startsWith('/_blob/'))) ? u : null;
+  function ago(iso){
+    const t = Date.parse(iso); if (!t) return '';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+    const hr = Math.round(m / 60); if (hr < 24) return hr + ' h ago';
+    return Math.round(hr / 24) + ' d ago';
+  }
+
+  // ---------- desks (drawn once) ----------
+  const deskLayer = document.getElementById('desks');
+  for (const [id,[x,y]] of Object.entries(DESK_SLOTS)) {
+    const planned = PLANNED.find(p => p.id === id);
+    const r = ROSTER.find(p => p.id === id);
+    const g = s('g', { opacity: planned ? '.55' : null });
+    g.append(s('circle', { cx:x, cy:y, r:15, fill: planned ? 'none' : 'var(--chair)', stroke: planned ? 'var(--desk-edge)' : null, 'stroke-dasharray': planned ? '4 4' : null, 'stroke-width':2 }));
+    g.append(s('rect', { x:x-80, y:y+18, width:160, height:52, rx:9, fill:'var(--desk)', stroke:'var(--desk-edge)', 'stroke-width':2 }));
+    if (!planned) {
+      const lap = s('g', { class:'laptop', 'data-owner':id });
+      lap.append(s('rect', { class:'scr', x:x-19, y:y+23, width:38, height:24, rx:3 }), s('rect', { class:'glow', x:x-14, y:y+28, width:22, height:3, rx:1.5, fill:'var(--orange)' }));
+      g.append(lap);
+      if (id === 'designer') g.append(s('circle',{cx:x+44,cy:y+36,r:6,fill:'var(--orange)'}), s('circle',{cx:x+58,cy:y+36,r:6,fill:'var(--honey)'}), s('circle',{cx:x+51,cy:y+50,r:6,fill:'var(--steam)'}));
+      if (id === 'copywriter') g.append(s('rect',{x:x+34,y:y+28,width:30,height:22,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('path',{d:`M${x+39} ${y+35}h20M${x+39} ${y+41}h14`,stroke:'var(--muted)','stroke-width':1.5}));
+      if (id === 'strategist') g.append(s('rect',{x:x+34,y:y+26,width:13,height:13,rx:2,fill:'var(--honey)',transform:`rotate(-6 ${x+40} ${y+32})`}), s('rect',{x:x+50,y:y+28,width:13,height:13,rx:2,fill:'var(--orange)'}), s('rect',{x:x+42,y:y+44,width:13,height:13,rx:2,fill:'var(--glass)',transform:`rotate(5 ${x+48} ${y+50})`}));
+      if (id === 'video-editor') g.append(s('rect',{x:x+30,y:y+30,width:38,height:18,rx:3,fill:'var(--laptop)'}), s('rect',{x:x+33,y:y+33,width:14,height:5,rx:1.5,fill:'var(--orange)'}), s('rect',{x:x+48,y:y+33,width:16,height:5,rx:1.5,fill:'var(--glass)'}), s('rect',{x:x+33,y:y+40,width:22,height:5,rx:1.5,fill:'var(--honey)'}));
+      if (id === 'publisher') {
+        g.append(s('rect',{x:x+30,y:y+26,width:13,height:24,rx:3,fill:'var(--laptop)'}), s('rect',{x:x+32,y:y+29,width:9,height:16,rx:1.5,fill:'var(--orange)',opacity:'.85'}));
+        const cal = s('g'); cal.append(s('rect',{x:x+48,y:y+26,width:22,height:24,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('rect',{x:x+48,y:y+26,width:22,height:6,rx:2,fill:'var(--orange)'}));
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cal.append(s('rect',{x:x+51+c*6,y:y+35+r*5,width:4,height:3,rx:1,fill: r === 1 && c === 1 ? 'var(--orange)' : 'var(--line)'}));
+        g.append(cal);
+      }
+      if (id === 'translator') g.append(s('rect',{x:x+36,y:y+26,width:26,height:30,rx:3,fill:'var(--card)',stroke:'var(--desk-edge)'}), s('text',{x:x+49,y:y+46,'text-anchor':'middle',style:'font-size:12px;font-weight:600;fill:var(--steam)'},'{ }'));
+      g.append(s('rect', { x:x-62, y:y+30, width:16, height:14, rx:3, fill:'var(--flour)', stroke:'var(--desk-edge)' }));
+    }
+    if (planned) g.append(s('text', { x, y:y+88, 'text-anchor':'middle', class:'plate' }, `${planned.role} · joining soon`));
+    deskLayer.append(g);
+  }
+
+  // ---------- characters ----------
+  function hair(st, c){
+    const cap = `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 Q6 -38.5 0 -38.5 Q-6 -38.5 -11.6 -30Z" fill="${c}"/>`;
+    if (st === 'bun')   return cap + `<circle cx="0" cy="-45" r="5" fill="${c}"/>`;
+    if (st === 'long')  return `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 L12.4 -17 Q9.5 -14 7.2 -17 L7.2 -29 Q0 -36 -7.2 -29 L-7.2 -17 Q-9.5 -14 -12.4 -17Z" fill="${c}"/>`;
+    if (st === 'buzz')  return `<path d="M-11.6 -30 A11.6 11.6 0 0 1 11.6 -30 Q6 -36 0 -36.5 Q-6 -36 -11.6 -30Z" fill="${c}" opacity=".75"/>`;
+    if (st === 'curly') return [[-8,-37,5],[-2,-41.5,5.5],[5,-40.5,5.5],[10,-35,4.6],[-11,-31,3.6],[11.4,-30,3.6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+    return cap;
+  }
+  function acc(a){
+    if (a === 'glasses') return `<g fill="none" stroke="#211A15" stroke-width="1.3"><circle cx="-4.2" cy="-30" r="3.2"/><circle cx="4.2" cy="-30" r="3.2"/><path d="M-1 -30h2"/></g>`;
+    if (a === 'headset') return `<path d="M-12 -30 A12 12 0 0 1 12 -30" fill="none" stroke="#211A15" stroke-width="2.4"/><rect x="-14.5" y="-34" width="4.5" height="8" rx="2" fill="#211A15"/><rect x="10" y="-34" width="4.5" height="8" rx="2" fill="#211A15"/><path d="M-12 -27 Q-11 -21 -5 -21" fill="none" stroke="#211A15" stroke-width="1.6"/><circle cx="-4.5" cy="-21" r="1.8" fill="#F66C0C"/>`;
+    if (a === 'headphones') return `<path d="M-12.5 -29 A12.5 12.5 0 0 1 12.5 -29" fill="none" stroke="#F66C0C" stroke-width="3"/><rect x="-16" y="-35" width="6" height="11" rx="3" fill="#211A15"/><rect x="10" y="-35" width="6" height="11" rx="3" fill="#211A15"/>`;
+    if (a === 'pencil')  return `<path d="M8 -43 L14 -31" stroke="#F6A41B" stroke-width="2.6" stroke-linecap="round"/><path d="M14 -31 L15 -29" stroke="#211A15" stroke-width="1.6" stroke-linecap="round"/>`;
+    if (a === 'beanie')  return `<path d="M-12.4 -31 A12.4 12.4 0 0 1 12.4 -31Z" fill="#15616D"/><rect x="-13" y="-34" width="26" height="5.5" rx="2.7" fill="#0F4B54"/><circle cx="0" cy="-45" r="3.4" fill="#F6A41B"/>`;
+    return '';
+  }
+  function bubble(kind){
+    const wrap = inner => `<rect x="-17" y="-11" width="34" height="20" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><path d="M-4 8.4 L0 14 L4 8.4Z" fill="var(--card)"/>${inner}`;
+    if (kind === 'working') return wrap(`<g class="typing" fill="var(--busy)"><circle cx="-7" cy="-1" r="2.4"/><circle cx="0" cy="-1" r="2.4"/><circle cx="7" cy="-1" r="2.4"/></g>`);
+    if (kind === 'talking') return wrap(`<g stroke="var(--orange)" stroke-width="2.2" stroke-linecap="round"><path d="M-9 -4h18"/><path d="M-9 2h11"/></g>`);
+    if (kind === 'done')    return wrap(`<path d="M-6 -0.5 L-1.5 4 L7 -5" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    if (kind === 'blocked') return wrap(`<rect x="-1.4" y="-7" width="2.8" height="8" rx="1.4" fill="var(--alert)"/><circle cx="0" cy="4" r="1.7" fill="var(--alert)"/>`);
+    if (kind === 'waiting') return wrap(`<circle cx="0" cy="-1" r="6" fill="none" stroke="var(--fg)" stroke-width="1.7"/><path d="M0 -4 V-1 L2 0.5" fill="none" stroke="var(--fg)" stroke-width="1.5" stroke-linecap="round"/>`);
+    if (kind === 'coffee')  return wrap(`<rect x="-5" y="-6" width="9" height="10" rx="2" fill="var(--honey)"/><path d="M4 -4 q4 0 4 3 t-4 3" fill="none" stroke="var(--honey)" stroke-width="1.6"/>`);
+    return '';
+  }
+
+  const actorLayer = document.getElementById('actors');
+  const actors = {};
+  ROSTER.forEach(r => {
+    const [x, y] = spotXY(home(r.id));
+    const g = s('g', { class:'actor', tabindex:'0', role:'button', 'aria-label': r.role });
+    g.innerHTML = `<ellipse cx="0" cy="4" rx="14" ry="4.5" fill="#211A15" opacity=".16"/>
+      <g class="bob">
+        <rect x="-12.5" y="-22" width="25" height="25" rx="11.5" fill="${r.look.shirt}"/>
+        <circle cx="0" cy="-30.5" r="11.6" fill="${r.look.skin}"/>
+        <circle cx="-4.2" cy="-30" r="1.5" fill="#211A15"/><circle cx="4.2" cy="-30" r="1.5" fill="#211A15"/>
+        <path d="M-2.6 -25.2 Q0 -23.4 2.6 -25.2" fill="none" stroke="#211A15" stroke-width="1.2" stroke-linecap="round"/>
+        ${hair(r.look.style, r.look.hair)}${acc(r.look.acc)}
+        <g class="paper" style="display:none"><rect x="6" y="-16" width="11" height="14" rx="1.5" fill="#FFFFFF" stroke="#B99D7C" transform="rotate(12 11 -9)"/></g>
+      </g>
+      <g class="bub" transform="translate(0 -66)"></g>
+      <text class="tag" y="24">${r.role}</text>`;
+    g.addEventListener('click', () => openAgent(r));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAgent(r); } });
+    actorLayer.append(g);
+    actors[r.id] = { id:r.id, g, bub:g.querySelector('.bub'), paper:g.querySelector('.paper'), x, y, spot:home(r.id), target:home(r.id), path:[], until: performance.now() + 1500 + Math.random()*4000, errand:[], carrying:false, bubKind:null };
+    place(actors[r.id]);
+  });
+  function place(a){ a.g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`); }
+
+  // ---------- behaviour ----------
+  function briefingFor(id){
+    return jobs.find(j => (j.stage === 'mix' || j.stage === 'knead') &&
+      (id === 'manager' || id === 'translator' || (j.agents && Object.prototype.hasOwnProperty.call(j.agents, id))));
+  }
+  function wanted(id){
+    const st = stateOf((agents[id] || {}).state);
+    if (briefingFor(id)) return MEET_SEAT[id];
+    if (id === 'manager') return null;
+    if (st === 'working' || st === 'waiting') return home(id);
+    if (st === 'blocked') return 'visit:manager';
+    return null;
+  }
+  function walk(a, spot, dwellMs){
+    if (!SP[spot]) return;
+    a.path = route(a.spot, spot).map(p => [p[0], p[1]]);
+    a.target = spot;
+    a.dwell = dwellMs;
+    a.g.classList.toggle('walking', a.path.length > 0);
+    if (!a.path.length) a.until = performance.now() + dwellMs;
+  }
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  function decide(a, now){
+    if (a.errand.length) { const step = a.errand.shift(); a.carrying = !!step.carry; walk(a, step.spot, step.dwell); return; }
+    a.carrying = false;
+    const want = wanted(a.id);
+    if (want) { if (a.spot !== want) walk(a, want, 2500); else a.until = now + 2500; return; }
+    // free time: mostly at the desk, sometimes a coffee or a stretch
+    if (a.spot !== home(a.id)) { walk(a, home(a.id), rand(9000, 22000)); return; }
+    if (Math.random() < .45) walk(a, AMBIENT[Math.floor(Math.random() * AMBIENT.length)], rand(6000, 12000));
+    else a.until = now + rand(7000, 16000);
+  }
+  const SPEED = 120; // floor units per second
+  let lastT = performance.now(), orderT = 0;
+  function tick(now){
+    const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    for (const a of Object.values(actors)) {
+      if (a.path.length) {
+        let step = SPEED * dt;
+        while (step > 0 && a.path.length) {
+          const [tx, ty] = a.path[0], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
+          if (d <= step) { a.x = tx; a.y = ty; a.path.shift(); step -= d; }
+          else { a.x += dx / d * step; a.y += dy / d * step; step = 0; }
+        }
+        place(a);
+        if (!a.path.length) { a.spot = a.target; a.g.classList.remove('walking'); a.until = now + (a.dwell || 3000); }
+      } else if (now >= a.until) decide(a, now);
+      dress(a);
+    }
+    if (now - orderT > 400) { orderT = now; Object.values(actors).sort((p, q) => p.y - q.y).forEach(a => actorLayer.append(a.g)); }
+    requestAnimationFrame(tick);
+  }
+  function dress(a){
+    const st = stateOf((agents[a.id] || {}).state);
+    let kind = null;
+    const moving = a.path.length > 0;
+    if (!moving) {
+      if (a.spot.startsWith('meet:')) kind = a.id === 'manager' ? 'talking' : (st === 'working' ? 'working' : null);
+      else if (a.spot === 'coffee') kind = 'coffee';
+      else if (st !== 'idle') kind = st;
+    } else if (st === 'blocked') kind = 'blocked';
+    if (kind !== a.bubKind) { a.bubKind = kind; a.bub.innerHTML = kind ? bubble(kind) : ''; }
+    a.paper.style.display = a.carrying ? '' : 'none';
+  }
+  function refreshScene(){
+    // laptops glow for whoever is working at their own desk
+    document.querySelectorAll('.laptop').forEach(l => {
+      const id = l.getAttribute('data-owner'), a = actors[id];
+      l.classList.toggle('on', !!a && stateOf((agents[id] || {}).state) === 'working' && a.spot === home(id) && !a.path.length);
+    });
+    document.getElementById('coffeeBar').classList.toggle('coffee-on', Object.values(actors).some(a => a.spot === 'coffee' || a.target === 'coffee'));
+    // the briefing card on the meeting table
+    const b = jobs.find(j => j.stage === 'mix' || j.stage === 'knead');
+    document.getElementById('briefClient').textContent = b ? clip(b.client, 18) : 'No briefing now';
+    document.getElementById('briefTitle').textContent = b ? clip(b.title || b.id, 16) : '';
+    document.getElementById('brief').dataset.job = b ? b.id : '';
+    // the Ready shelf: jobs waiting for Waseem's OK
+    const tray = document.getElementById('tray'); tray.replaceChildren();
+    jobs.filter(j => j.stage === 'bake').slice(0, 5).forEach((j, i) => {
+      const y = 410 + i * 50;
+      const g = s('g', { class:'hot', tabindex:'0', role:'button', 'aria-label': 'Ready: ' + str(j.title) });
+      g.append(s('rect', { class:'card', x:878, y, width:86, height:42, rx:7, fill:'var(--card)', stroke:'var(--line)', 'stroke-width':2 }),
+        s('text', { x:887, y:y+17, style:'font-size:10px;fill:var(--muted)' }, clip(j.client, 13)),
+        s('text', { x:887, y:y+33, style:'font-size:12px;font-weight:600;fill:var(--fg)' }, clip(j.title || j.id, 11)));
+      if (j.waiting_on === 'Waseem') g.append(s('circle', { cx:956, cy:y+9, r:5, fill:'var(--orange)' }));
+      g.addEventListener('click', () => openJob(j.id));
+      tray.append(g);
+    });
+  }
+  setInterval(refreshScene, 700);
+  const brief = document.getElementById('brief');
+  brief.addEventListener('click', () => { if (brief.dataset.job) openJob(brief.dataset.job); });
+  requestAnimationFrame(tick);
+
+  // hand-offs: when someone finishes, they carry the work to the next person (or to the Ready shelf)
+  function noticeChanges(){
+    for (const r of ROSTER) {
+      const cur = stateOf((agents[r.id] || {}).state), prev = lastState[r.id];
+      lastState[r.id] = cur;
+      if (!prev || prev === cur || cur !== 'done') continue;
+      const job = jobs.find(j => j.id === (agents[r.id] || {}).task_id);
+      const next = job && Object.entries(job.agents || {}).find(([k, v]) => k !== r.id && v === 'working' && actors[k]);
+      const target = next ? 'visit:' + next[0] : (job && job.stage === 'bake' ? 'tray' : null);
+      if (!target) continue;
+      const a = actors[r.id];
+      a.errand = [{ spot: target, carry: true, dwell: 2600 }, { spot: home(r.id), carry: false, dwell: 8000 }];
+      if (!a.path.length) a.until = 0;
+    }
+  }
+
+  // ---------- Beirut clock and daylight ----------
+  function tickClock(){
+    let hh = 12, mm = 0;
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Beirut', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date());
+      hh = +parts.find(p => p.type === 'hour').value; mm = +parts.find(p => p.type === 'minute').value;
+    } catch (_) { const d = new Date(); hh = d.getHours(); mm = d.getMinutes(); }
+    document.getElementById('hourHand').setAttribute('transform', `rotate(${(hh % 12) * 30 + mm / 2})`);
+    document.getElementById('minHand').setAttribute('transform', `rotate(${mm * 6})`);
+    document.getElementById('beirut').textContent = `Beirut ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    const tint = (hh >= 7 && hh < 17) ? 'var(--window)' : (hh >= 17 && hh < 19) || (hh >= 5 && hh < 7) ? 'var(--honey)' : '#1F2E44';
+    document.getElementById('windows').setAttribute('fill', tint);
+  }
+  tickClock(); setInterval(tickClock, 30000);
+
+  // ---------- panels ----------
+  function renderRoll(){
+    const roll = document.getElementById('roll');
+    roll.replaceChildren(
+      ...ROSTER.map(r => {
+        const a = agents[r.id] || {}, st = stateOf(a.state);
+        const job = a.task_id ? jobs.find(j => j.id === a.task_id) : null;
+        return h('li', null, h('button', { type:'button', onclick:() => openAgent(r) },
+          h('div', null, h('div', { class:'role' }, r.role), h('div', { class:'unit' }, r.unit)),
+          h('span', { class:'pill s-' + st }, STATE_LABEL[st]),
+          h('div', { class:'now' }, a.note ? str(a.note) : (job ? str(job.title) : 'Free for a new job'))));
+      }),
+      ...PLANNED.map(p => h('li', { class:'soon' }, h('button', { type:'button', disabled:true },
+        h('div', null, h('div', { class:'role' }, p.role), h('div', { class:'unit' }, p.unit)),
+        h('span', { class:'pill s-idle' }, 'Joining soon')))));
+  }
+  function renderBoard(){
+    const board = document.getElementById('board');
+    board.replaceChildren(...STAGES.map(st => {
+      const list = jobs.filter(j => j.stage === st.key);
+      return h('div', { class:'col' },
+        h('div', { class:'col-head' }, h('h3', null, st.name), h('span', null, list.length ? String(list.length) : '')),
+        h('p', { class:'what' }, st.what),
+        list.length ? list.map(jobCard) : h('div', { class:'empty-col' }, synced ? 'Nothing here' : 'Loading…'));
+    }));
+    const done = jobs.filter(j => j.stage === 'done');
+    document.getElementById('doneLine').textContent = done.length ? `${done.length} delivered` : '';
+    const sel = document.getElementById('noteJob'), keep = sel.value;
+    sel.replaceChildren(h('option', { value:'' }, 'New request'),
+      ...jobs.filter(j => j.stage !== 'done').map(j => h('option', { value:j.id }, `About: ${clip(j.title || j.id, 40)}`)));
+    sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+  }
+  function jobCard(j){
+    return h('button', { class:'job', type:'button', onclick:() => openJob(j.id) },
+      h('div', { class:'client' }, str(j.client)),
+      h('div', { class:'title' }, str(j.title) || j.id),
+      j.note ? h('div', { class:'note' }, str(j.note)) : null,
+      h('div', { class:'foot' },
+        j.waiting_on === 'Waseem' ? h('span', { class:'pill needs' }, 'Needs you') : null,
+        j.rev ? h('span', { class:'pill s-idle' }, 'rev ' + str(j.rev)) : null,
+        j.is_sample ? h('span', { class:'pill s-waiting' }, 'Test') : null,
+        j.updated ? h('span', { class:'pill s-idle' }, ago(j.updated)) : null));
+  }
+  function attachmentLinks(files){
+    const list = (Array.isArray(files) ? files : []).filter(f => f && typeof f.id === 'string' && /^[0-9a-f]{32}$/.test(f.id));
+    if (!list.length) return null;
+    return h('div', { class:'att' }, list.map(f => {
+      const url = '/_blob/' + f.id, type = str(f.type), name = str(f.name) || 'file';
+      const isImg = !f.wrapped && /^image\//.test(type);
+      const ext = (name.split('.').pop() || '').slice(0, 4).toUpperCase();
+      return h('a', { href:url, target:'_blank', rel:'noopener', title:name },
+        isImg ? h('img', { src:url, alt:'', loading:'lazy' }) : h('span', { class:'ext' }, ext || 'FILE'),
+        clip(name, 26));
+    }));
+  }
+  function renderNotes(){
+    document.getElementById('sent').replaceChildren(...notes.slice(0, 5).map(n => {
+      const kind = n.kind === 'approve' ? 'Approved' : n.kind === 'changes' ? 'Changes' : 'Request';
+      const job = n.task_id ? jobs.find(j => j.id === n.task_id) : null;
+      const st = n.status === 'picked_up' ? 'picked_up' : 'new';
+      const nFiles = Array.isArray(n.files) ? n.files.length : 0;
+      return h('li', null,
+        h('span', { class:'txt' }, n.text ? str(n.text) : (nFiles ? `${nFiles} file${nFiles > 1 ? 's' : ''}` : kind)),
+        h('span', { class:'pill s-' + st }, st === 'new' ? 'Unread' : 'Picked up'),
+        attachmentLinks(n.files),
+        h('span', { class:'meta' }, [kind, job ? str(job.title) : null, ago(n.created)].filter(Boolean).join(' · ')));
+    }));
+  }
+  const renderAll = () => { renderRoll(); renderBoard(); renderNotes(); refreshScene(); };
+
+  // ---------- detail sheet ----------
+  const sheet = document.getElementById('sheet'), sheetBody = document.getElementById('sheetBody');
+  function openSheet(title, eyebrow, ...body){
+    sheetBody.replaceChildren(
+      h('div', { class:'sheet-head' },
+        h('div', null, h('div', { class:'eyebrow' }, eyebrow), h('h2', { id:'sheetTitle', style:'margin-top:6px' }, title)),
+        h('button', { class:'x', type:'button', 'aria-label':'Close', onclick:() => sheet.close() }, '×')),
+      ...body);
+    if (!sheet.open) sheet.showModal();
+  }
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  function openAgent(r){
+    const a = agents[r.id] || {}, st = stateOf(a.state);
+    const job = a.task_id ? jobs.find(j => j.id === a.task_id) : null;
+    const act = actors[r.id];
+    const where = act ? ({ coffee:'At the coffee bar', sofa:'On the sofa', window:'By the window', tray:'At the Ready shelf' }[act.spot]
+      || (act.spot.startsWith('meet:') ? 'In the Mix room' : act.spot.startsWith('visit:') ? 'At a colleague’s desk' : 'At their desk')) : '';
+    openSheet(r.role, r.unit,
+      h('dl', { class:'kv' },
+        h('dt', null, 'Status'), h('dd', null, h('span', { class:'pill s-' + st }, STATE_LABEL[st])),
+        h('dt', null, 'Where'), h('dd', null, where),
+        h('dt', null, 'On'), h('dd', null, job ? str(job.title) : (a.task_id ? str(a.task_id) : 'Nothing right now')),
+        h('dt', null, 'Now'), h('dd', null, a.note ? str(a.note) : '—'),
+        h('dt', null, 'Updated'), h('dd', null, a.updated ? ago(a.updated) : '—')),
+      job ? h('button', { class:'btn ghost', type:'button', onclick:() => openJob(job.id) }, 'Open the job') : null);
+  }
+  function openJob(id){
+    const j = jobs.find(x => x.id === id); if (!j) return;
+    const crew = Object.entries(j.agents || {}).map(([k, v]) => h('span', { class:'pill s-' + stateOf(v) }, `${k}: ${STATE_LABEL[stateOf(v)]}`));
+    const files = (Array.isArray(j.files) ? j.files : []).map(f => ({ label: str(f && f.label), url: safeUrl(f && f.url) })).filter(f => f.url);
+    const stageName = (STAGES.find(x => x.key === j.stage) || { name: j.stage === 'done' ? 'Delivered' : str(j.stage) }).name;
+    openSheet(str(j.title) || j.id, str(j.client),
+      h('dl', { class:'kv' },
+        h('dt', null, 'Stage'), h('dd', null, stageName + (j.rev ? ` · rev ${j.rev}` : '')),
+        h('dt', null, 'Now'), h('dd', null, str(j.note) || '—'),
+        h('dt', null, 'Waiting on'), h('dd', null, str(j.waiting_on) || 'Nobody'),
+        h('dt', null, 'Job id'), h('dd', null, j.id),
+        h('dt', null, 'Updated'), h('dd', null, j.updated ? ago(j.updated) : '—')),
+      crew.length ? h('div', { class:'crew' }, crew) : null,
+      files.length ? h('div', { class:'files' }, files.map(f => h('a', { href:f.url, target:'_blank', rel:'noopener' }, h('img', { src:f.url, alt:f.label, loading:'lazy' }), f.label))) : null,
+      j.waiting_on === 'Waseem' && canWrite !== false && db ? decisionBlock(j) : null);
+  }
+  function decisionBlock(j){
+    const ta = h('textarea', { id:'chg', placeholder:'What should change? e.g. Option B, bigger prices, use the attached product photo.' });
+    const msg = h('span', { class:'eyebrow', role:'status' });
+    const picker = attachPicker('chg');
+    let busy = false;
+    const send = async kind => {
+      if (busy) return;
+      if (kind === 'changes' && !ta.value.trim() && !picker.files.length) { msg.textContent = 'Write what should change, or attach a file'; ta.focus(); return; }
+      busy = true;
+      try {
+        const files = picker.files.length ? await uploadAll(picker.files, msg) : [];
+        msg.textContent = 'Sending…';
+        const ok = await addNote({ kind, task_id: j.id, text: ta.value.trim(), files });
+        msg.textContent = ok ? (kind === 'approve' ? 'Approved. The Manager will pick it up.' : 'Sent to the Manager') : 'Could not send. Try again.';
+        if (ok) { ta.value = ''; picker.clear(); }
+      } catch (e) { msg.textContent = uploadError(e); }
+      busy = false;
+    };
+    return h('div', { class:'decide' },
+      h('div', { class:'eyebrow' }, 'Your call'), ta, picker.chips,
+      h('div', { class:'row' },
+        h('button', { class:'btn', type:'button', onclick:() => send('approve') }, 'Approve'),
+        h('button', { class:'btn ghost', type:'button', onclick:() => send('changes') }, 'Request changes'),
+        picker.btn, picker.input,
+        msg));
+  }
+
+  // ---------- attachments ----------
+  // Stored as the page's assets. Types the store doesn't take (Word, PowerPoint, Excel, ZIP, HEIC, MOV…)
+  // are packed into a JSON wrapper; tools/unwrap.mjs restores the original file on the computer.
+  let assets = null;
+  const ACCEPT = new Set(['image/png','image/jpeg','image/gif','image/webp','image/svg+xml','video/mp4','video/webm','application/pdf','text/csv','text/markdown','application/json','text/plain']);
+  const EXT_TYPE = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp', svg:'image/svg+xml', mp4:'video/mp4', webm:'video/webm', pdf:'application/pdf', csv:'text/csv', md:'text/markdown', markdown:'text/markdown', json:'application/json', txt:'text/plain' };
+  const MB = 1024 * 1024, MAX_FILE = 20 * MB, MAX_SVG = 2 * MB, MAX_PACKED = 14 * MB, MAX_FILES = 6;
+  const fmtSize = n => n >= MB ? (n / MB).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  function typeFor(f){
+    const t = (f.type || '').split(';')[0].trim().toLowerCase();
+    if (ACCEPT.has(t)) return t;
+    return EXT_TYPE[(f.name.split('.').pop() || '').toLowerCase()] || null;
+  }
+  async function shrinkImage(f){
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 4096 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise(res => c.toBlob(res, 'image/jpeg', 0.88));
+  }
+  async function toBase64(file){
+    const buf = new Uint8Array(await file.arrayBuffer()); let out = '';
+    for (let i = 0; i < buf.length; i += 0x8000) out += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(out);
+  }
+  async function uploadOne(f){
+    const t = typeFor(f);
+    if (t && f.size <= (t === 'image/svg+xml' ? MAX_SVG : MAX_FILE)) {
+      const r = await assets.upload(f, { type: t });
+      return { id: r.id, name: f.name, type: t, size: r.sizeBytes, wrapped: false };
+    }
+    const looksImage = (t && t.startsWith('image/') && t !== 'image/svg+xml') || /^image\//.test(f.type || '') || /\.(heic|heif)$/i.test(f.name);
+    if (looksImage) {
+      try {
+        const jpg = await shrinkImage(f);
+        if (jpg && jpg.size <= MAX_FILE) {
+          const r = await assets.upload(jpg, { type: 'image/jpeg' });
+          return { id: r.id, name: f.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', size: r.sizeBytes, wrapped: false, converted: true };
+        }
+      } catch (_) { /* this browser can't read it; pack it instead */ }
+    }
+    if (f.size > MAX_PACKED) throw { code: 'too_large', file: f.name };
+    const body = JSON.stringify({ loaf_wrapped: 1, name: f.name, type: f.type || 'application/octet-stream', size: f.size, data: await toBase64(f) });
+    const r = await assets.upload(new Blob([body], { type: 'application/json' }), { type: 'application/json' });
+    return { id: r.id, name: f.name, type: f.type || 'application/octet-stream', size: f.size, wrapped: true };
+  }
+  async function uploadAll(files, msgEl){
+    if (!assets) throw { code: 'not_granted' };
+    const out = [];
+    for (let i = 0; i < files.length; i++) {
+      msgEl.textContent = `Uploading ${i + 1} of ${files.length}…`;
+      try { out.push(await uploadOne(files[i])); }
+      catch (e) { throw { code: e && e.code, file: files[i].name }; }
+    }
+    return out;
+  }
+  function uploadError(e){
+    const name = e && e.file ? clip(e.file, 30) : 'A file';
+    switch (e && e.code) {
+      case 'too_large': return `${name} is too big. Limit: 20 MB for photos, MP4, PDF; 14 MB for other files. Share a Drive link in the note instead.`;
+      case 'unsupported_type': return `${name} can't be stored. Try exporting it as PDF.`;
+      case 'quota_or_state': return 'The office storage is full. Ask the Manager to clear old files.';
+      case 'rate_limited': return 'Too many uploads at once. Wait a moment and send again.';
+      case 'not_granted': case 'capability_disabled': case 'capability_removed': return 'Uploads only work for you, on claude.ai.';
+      default: return `${name} didn't upload. Try again.`;
+    }
+  }
+  function attachPicker(idBase){
+    let picked = [];
+    const input = h('input', { type:'file', multiple:true, id: idBase + 'File', hidden:true });
+    const chips = h('div', { class:'chips' });
+    const btn = h('button', { class:'btn ghost', type:'button', hidden: !assets, onclick:() => input.click() }, 'Attach files');
+    const draw = () => chips.replaceChildren(...picked.map((f, i) => h('span', { class:'chip' },
+      `${clip(f.name, 30)} · ${fmtSize(f.size)}`,
+      h('button', { type:'button', 'aria-label':'Remove ' + f.name, onclick:() => { picked.splice(i, 1); draw(); } }, '×'))));
+    input.addEventListener('change', () => {
+      for (const f of input.files) if (picked.length < MAX_FILES) picked.push(f);
+      input.value = ''; draw();
+    });
+    return { btn, input, chips, get files(){ return picked; }, clear(){ picked = []; draw(); } };
+  }
+  const composePicker = attachPicker('note');
+  document.getElementById('attachSlot').replaceWith(composePicker.btn, composePicker.input);
+  document.getElementById('composeChips').replaceWith(composePicker.chips);
+
+  // ---------- notes to the Manager ----------
+  async function addNote(n){
+    if (!db) return false;
+    try {
+      await db.collection('inbox').add({ kind: n.kind || 'request', task_id: n.task_id || null, text: n.text || '', files: n.files || [], status:'new', created: new Date().toISOString() });
+      return true;
+    } catch (e) {
+      if (e && e.code === 'invalid_argument') { canWrite = false; lockCompose(); }
+      return false;
+    }
+  }
+  function lockCompose(){
+    document.getElementById('sendBtn').disabled = true;
+    document.getElementById('noteText').disabled = true;
+    document.getElementById('sendMsg').textContent = 'View only';
+  }
+  let sending = false;
+  document.getElementById('compose').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (sending) return;
+    const ta = document.getElementById('noteText'), msg = document.getElementById('sendMsg');
+    const text = ta.value.trim();
+    if (!text && !composePicker.files.length) { ta.focus(); return; }
+    if (!db) { msg.textContent = 'Open this page on claude.ai to send notes'; return; }
+    const task_id = document.getElementById('noteJob').value || null;
+    sending = true; document.getElementById('sendBtn').disabled = true;
+    try {
+      const files = composePicker.files.length ? await uploadAll(composePicker.files, msg) : [];
+      msg.textContent = 'Sending…';
+      const ok = await addNote({ kind: task_id ? 'changes' : 'request', task_id, text, files });
+      msg.textContent = ok ? 'Sent' : 'Could not send. Try again.';
+      if (ok) { ta.value = ''; composePicker.clear(); }
+    } catch (err) { msg.textContent = uploadError(err); }
+    sending = false; if (canWrite !== false) document.getElementById('sendBtn').disabled = false;
+  });
+
+  // ---------- live connection ----------
+  function setLive(state, text){
+    document.getElementById('live').className = 'live' + (state ? ' ' + state : '');
+    document.getElementById('liveText').textContent = text;
+  }
+  renderAll();
+  async function start(){
+    const c = window.claude;
+    if (!c || !c.use) { setLive('off', 'Offline preview'); synced = true; renderAll(); return; }
+    db = await c.use('db');
+    if (!db) { setLive('off', 'Live data unavailable here'); synced = true; renderAll(); lockCompose(); return; }
+    try {
+      const user = await c.use('user');
+      if (user) { canWrite = await user.can('data.write'); if (canWrite === false) lockCompose(); }
+    } catch (_) {}
+    c.use('assets').then(a => { assets = a; composePicker.btn.hidden = !a; }).catch(() => {});
+    const timer = setTimeout(() => { if (!synced) setLive('off', 'Can’t reach the office data yet'); }, 10000);
+    const fresh = snap => { if (!snap.metadata.fromCache && !synced) { synced = true; clearTimeout(timer); } if (synced) setLive('on', 'Live'); };
+    const fail = () => { clearTimeout(timer); synced = true; setLive('off', 'Live updates stopped. Reopen the page.'); renderAll(); };
+    db.collection('agents').onSnapshot(snap => {
+      agents = {}; snap.docs.forEach(d => { agents[d.id] = d.data() || {}; });
+      fresh(snap); noticeChanges(); renderAll(); deskUpdate();
+    }, fail);
+    db.collection('jobs').orderBy('updated', 'desc').limit(60).onSnapshot(snap => {
+      jobs = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+      fresh(snap); renderAll(); deskUpdate();
+    }, fail);
+    db.collection('inbox').orderBy('created', 'desc').limit(20).onSnapshot(snap => {
+      notes = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+      fresh(snap); renderNotes();
+    }, fail);
+  }
+  // ---------- desktop app (installed from the Claude desktop app) ----------
+  let desk = null, deskAlerts = false, deskTray = false, deskSeen = null, trayKey = '';
+  const WIN = { width: 1180, height: 900, minWidth: 420, minHeight: 560 };
+  const roleOf = id => (ROSTER.find(r => r.id === id) || {}).role || id;
+
+  function drawIcon(size){
+    const s = size || 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
+    const g = cv.getContext('2d'), k = s / 256;
+    g.fillStyle = '#211A15'; g.beginPath(); g.roundRect(0, 0, s, s, 58 * k); g.fill();
+    g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.font = `600 ${118 * k}px Poppins, system-ui, sans-serif`;
+    g.fillStyle = '#FAF5EE'; g.fillText('L', 72 * k, 166 * k); g.fillText('A', 186 * k, 166 * k);
+    g.font = `300 ${136 * k}px Poppins, system-ui, sans-serif`;
+    g.fillStyle = '#F66C0C'; g.fillText('/', 128 * k, 170 * k);
+    g.fillStyle = '#F66C0C'; g.beginPath(); g.arc(206 * k, 206 * k, 16 * k, 0, Math.PI * 2); g.fill();
+    return cv.toDataURL('image/png');
+  }
+  function drawTrayIcon(n){
+    const s = 32, cv = document.createElement('canvas'); cv.width = cv.height = s;
+    const g = cv.getContext('2d');
+    g.fillStyle = n ? '#F66C0C' : '#211A15'; g.beginPath(); g.roundRect(0, 0, s, s, 8); g.fill();
+    g.fillStyle = '#FAF5EE'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${n ? 20 : 17}px Poppins, system-ui, sans-serif`;
+    g.fillText(n ? String(Math.min(n, 9)) : 'L/', 16, 17);
+    return cv.toDataURL('image/png');
+  }
+  const readyJobs = () => jobs.filter(j => j.stage === 'bake' && j.waiting_on === 'Waseem');
+  const blockedIds = () => Object.keys(agents).filter(id => (agents[id] || {}).state === 'blocked');
+
+  function setTray(){
+    if (!desk || !deskTray) return;
+    const ready = readyJobs(), key = ready.map(j => j.id).join('|');
+    if (key === trayKey && trayKey !== '') return; trayKey = key || '-';
+    const items = ready.slice(0, 8).map(j => ({ label: 'Ready: ' + String(j.title || j.id).slice(0, 60), click: () => desk.window.show().catch(() => {}) }));
+    desk.tray.set({
+      icon: drawTrayIcon(ready.length), iconIsTemplate: false,
+      toolTip: ready.length ? `${ready.length} waiting on you` : 'Nothing waiting on you',
+      menu: [{ label: 'Open the office', click: () => desk.window.show().catch(() => {}) }, ...(items.length ? [{ type: 'separator' }, ...items] : [])]
+    }).catch(() => {});
+  }
+  function deskUpdate(){
+    if (!desk || !synced) return;
+    const ready = readyJobs(), blocked = blockedIds();
+    desk.app.dock.setBadge(ready.length ? String(ready.length) : '').catch(() => {});
+    setTray();
+    const now = { ready: new Set(ready.map(j => j.id)), blocked: new Set(blocked) };
+    if (deskSeen && deskAlerts) {
+      ready.filter(j => !deskSeen.ready.has(j.id)).forEach(j =>
+        desk.notification.show({ body: `Ready for your OK: ${String(j.title || j.id).slice(0, 200)}` }).catch(() => {}));
+      blocked.filter(id => !deskSeen.blocked.has(id)).forEach(id =>
+        desk.notification.show({ body: `${roleOf(id)} is stuck: ${String((agents[id] || {}).note || 'needs the Manager').slice(0, 200)}` }).catch(() => {}));
+    }
+    deskSeen = now;
+  }
+  async function applyPerms(){
+    let st; try { st = await desk.permissions.state(); } catch (_) { return; }
+    deskAlerts = st.notifications === 'granted';
+    const trayWas = deskTray; deskTray = st['menu-bar'] === 'granted';
+    if (deskTray && !trayWas) { trayKey = ''; setTray(); }
+    const btn = document.getElementById('alertsBtn');
+    const pending = [st.notifications, st['menu-bar']];
+    if (pending.includes('prompt')) {
+      btn.hidden = false; btn.textContent = 'Turn on alerts';
+      btn.onclick = () => desk.permissions.request(['notifications', 'menu-bar']).then(applyPerms).catch(() => {});
+    } else if (pending.includes('denied')) {
+      btn.hidden = false; btn.textContent = 'Alerts are off';
+      btn.onclick = () => desk.permissions.manage().then(applyPerms).catch(() => {});
+    } else btn.hidden = true;
+  }
+  async function setupDesktop(){
+    const c = window.claude; if (!c || !c.use) return;
+    let d = null; try { d = await c.use('desktop'); } catch (_) {}
+    if (!d) return;
+    if (!d.notification) {
+      try {
+        if (await d.install.state() === 'available') {
+          const b = document.getElementById('installBtn'); b.hidden = false;
+          b.onclick = () => d.install.request().then(r => { if (r === 'installed') b.hidden = true; }).catch(() => {});
+        }
+      } catch (_) {}
+      return;
+    }
+    desk = d;
+    try { await document.fonts.load('600 40px Poppins'); } catch (_) {}
+    d.app.dock.setIcon(drawIcon(256)).catch(() => {});
+    d.window.setOptions(WIN).catch(() => {});
+    await applyPerms();
+    deskUpdate();
+  }
+  start();
+  setupDesktop();
+})();
+</script>

@@ -1,0 +1,36 @@
+{
+  "_help": "Template for publishing approved work. The Manager opens one after Waseem approves a job at Bake. The Translator fills it and writes jobs/<task_id>/spec.json, dropping all _help fields.",
+  "task_id": "<client-slug>-publish-<YYYY>-W<ww>",
+  "type": "publish",
+  "rev": 1,
+  "client": "<Client name, as in the vault>",
+  "client_note": "Clients/<Client>.md",
+  "inputs": [],
+  "assigned_to": ["publisher"],
+
+  "source_task_id": "<the approved job whose outputs go out>",
+  "approved_option": null,
+
+  "posts": [
+    {
+      "platform": "instagram",
+      "account": null,
+      "format": "feed_post",
+      "assets": [],
+      "schedule_at": null,
+      "_help_schedule_at": "ISO time with the Beirut offset, e.g. 2026-12-01T19:00:00+02:00. Null means the Publisher proposes a slot.",
+      "first_comment": null,
+      "location": null
+    }
+  ],
+
+  "_help_approval": "approved_to_publish stays false until Waseem explicitly says to post or schedule THIS pack. The Manager then sets it to true and pastes his exact words into approval_quote.",
+  "approved_to_publish": false,
+  "approval_quote": null,
+
+  "done_when": "publish-pack.md ready for every post. If approved: posted or scheduled exactly as in the pack, with links or schedule IDs logged in published.md.",
+
+  "assumptions": [],
+  "open_questions": [],
+  "revisions": []
+}
