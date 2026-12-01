@@ -173,6 +173,7 @@ select{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px
 .log li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
 .log time{color:#F6A41B;white-space:nowrap}
 .log span{overflow-wrap:anywhere}
+.log li.you span{color:#F6A41B}
 .log .cursor span{animation:pulse 1s steps(2) infinite}
 .roll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .roll button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:var(--panel)}
@@ -291,7 +292,7 @@ dialog.viewer::backdrop{background:#14100D}
   <div class="view">
     <div class="stage">
       <aside class="party" id="party" aria-label="The team">
-        <div class="party-head"><span class="ttl">TEAM</span><span class="cnt" id="partyCount">0/7</span><button type="button" id="partyToggle" aria-expanded="true" aria-label="Collapse the team list">‹</button></div>
+        <div class="party-head"><span class="ttl">TEAM</span><span class="cnt" id="partyCount">0/8</span><button type="button" id="partyToggle" aria-expanded="true" aria-label="Collapse the team list">‹</button></div>
         <ul id="partyList"></ul>
       </aside>
       <div class="scene-wrap">
@@ -383,6 +384,7 @@ dialog.viewer::backdrop{background:#14100D}
     { id:'strategist', role:'Strategist', unit:'Loaf / Strategy', look:{skin:'#8D5A3B', hair:'#8A817A', style:'short', shirt:'#5A3A28', acc:'none'} },
     { id:'video-editor', role:'Video Editor', unit:'Loaf / Motion', look:{skin:'#D9A47E', hair:'#1F1712', style:'buzz', shirt:'#2F5D50', acc:'headphones'} },
     { id:'publisher',  role:'Publisher',  unit:'Loaf / Media', look:{skin:'#B97A56', hair:'#8C3B1E', style:'curly', shirt:'#8C4A2F', acc:'none'} },
+    { id:'project-manager', role:'Project Manager', unit:'Loaf / Agents', look:{skin:'#C9906A', hair:'#4A2E1E', style:'bun', shirt:'#2B4C7E', acc:'glasses'} },
   ];
   const PLANNED = [];
   const STAGES = [
@@ -394,7 +396,7 @@ dialog.viewer::backdrop{background:#14100D}
   const STATE_LABEL = { working:'Working', done:'Done', waiting:'Waiting', blocked:'Blocked', idle:'Free' };
   // A note's journey: sent, picked up, then the linked job's own stages.
   const NOTE_PHASES = [
-    { key:'sent',  name:'Sent',      what:'In the Manager\'s inbox. Checked every 5 minutes, 8am to midnight, while the Claude app is open on your computer.' },
+    { key:'sent',  name:'Sent',      what:'In the Manager\'s inbox. The Project Manager checks every 3 minutes, 8am to midnight, while the Claude app is open on your computer.' },
     { key:'seen',  name:'Picked up', what:'The Manager has it' },
     { key:'mix',   name:'Mix',       what:'Working out the brief' },
     { key:'knead', name:'Knead',     what:'Spec written, questions answered' },
@@ -421,6 +423,8 @@ dialog.viewer::backdrop{background:#14100D}
     'cooler':        [[704,HALL],[704,176]],
     'sofa':          [[360,HALL],[360,416],[462,416],[462,402]],
     'tray':          [[872,HALL],[872,560]],
+    'desk:project-manager': [[850,HALL],[848,HALL - 2]],
+    'visit:project-manager': [[810,HALL],[812,HALL - 2]],
   };
   for (const [id, x] of Object.entries(POD_A)) { SP['desk:'+id] = [[x,HALL],[x,SEAT_A]]; SP['visit:'+id] = [[x+34,HALL],[x+34,SEAT_A+8]]; }
   for (const [id, x] of Object.entries(POD_B)) { SP['desk:'+id] = [[590,HALL],[590,LOW],[x,LOW],[x,SEAT_B]]; SP['visit:'+id] = [[590,HALL],[590,LOW],[x+32,LOW],[x+32,SEAT_B+8]]; }
@@ -775,7 +779,7 @@ dialog.viewer::backdrop{background:#14100D}
   }
   function wanted(id){
     const st = stateOf((agents[id] || {}).state);
-    if (briefingFor(id)) return MEET_SEAT[id];
+    if (briefingFor(id) && MEET_SEAT[id]) return MEET_SEAT[id];
     if (id === 'manager') return null;
     if (st === 'working' || st === 'waiting') return home(id);
     if (st === 'blocked') return 'visit:manager';
@@ -836,7 +840,7 @@ dialog.viewer::backdrop{background:#14100D}
   }
   function dress(a){
     const st = stateOf((agents[a.id] || {}).state), moving = a.path.length > 0;
-    const away = moving ? a.dy < -.5 : ((a.spot.startsWith('desk:') && a.id !== 'manager') || FACES_AWAY.test(a.spot));
+    const away = moving ? a.dy < -.5 : ((a.spot.startsWith('desk:') && a.id !== 'manager' && a.id !== 'project-manager') || FACES_AWAY.test(a.spot));
     if (away !== (a.face === 'back')) {
       a.face = away ? 'back' : 'front';
       a.front.style.display = away ? 'none' : ''; a.back.style.display = away ? '' : 'none';
@@ -995,7 +999,7 @@ dialog.viewer::backdrop{background:#14100D}
   // ---------- note tracker: where is the note I sent? ----------
   let sheetNote = null;
   const CONTROL_KINDS = new Set(['priority','pause','resume','cancel']);   // queue buttons: instructions for the Manager, not notes to track
-  const noteKind = n => n.kind === 'approve' ? 'Approved' : n.kind === 'changes' ? 'Changes' : 'Request';
+  const noteKind = n => n.kind === 'approve' ? 'Approved' : n.kind === 'changes' ? 'Edit' : 'Request';
   function notePhase(n){
     const job = n.task_id ? jobs.find(j => j.id === n.task_id) : null;
     let i = n.status === 'picked_up' ? 1 : 0;
@@ -1015,6 +1019,7 @@ dialog.viewer::backdrop{background:#14100D}
   }
   function phaseLine(ph, n){
     if (ph.you) return 'Bake · Waiting for your OK';
+    if (ph.pending) return `${ph.p.name} · Your new ${n.kind === 'approve' ? 'approval' : 'edit'} is waiting for the Manager`;
     const now = ph.stop || ph.paused ? ph.p.what : ph.job && !ph.done && ph.i >= 2 && ph.job.note ? str(ph.job.note) : (str(n.progress) || ph.p.what);
     return `${ph.p.name} · ${now}`;
   }
@@ -1033,36 +1038,120 @@ dialog.viewer::backdrop{background:#14100D}
     rows.sort((a, b) => (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0));
     return rows;
   }
-  function openNote(id){
-    const n = notes.find(x => x.id === id); if (!n) return;
-    const ph = notePhase(n), rows = noteLog(n, ph);
-    const log = h('ol', { class:'log', 'aria-label':'Progress log' },
-      rows.map(r => h('li', null, h('time', null, hhmm(r.at)), h('span', null, r.text))),
+  // ---------- threads: every note about one job lives in one card ----------
+  function threadKey(n, depth){
+    if (n.task_id) return 'job:' + n.task_id;
+    if (n.reply_to && (depth || 0) < 5) { const p = notes.find(x => x.id === n.reply_to); return p ? threadKey(p, (depth || 0) + 1) : 'note:' + n.reply_to; }
+    return 'note:' + n.id;
+  }
+  function threads(){
+    const map = new Map();
+    for (const n of notes) {
+      if (CONTROL_KINDS.has(n.kind)) continue;
+      const k = threadKey(n);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(n);
+    }
+    const t0 = n => Date.parse(n.created) || 0;
+    return [...map.entries()].map(([key, ns]) => {
+      ns.sort((a, b) => t0(a) - t0(b));
+      return { key, notes: ns, first: ns[0], last: ns[ns.length - 1] };
+    }).sort((a, b) => t0(b.last) - t0(a.last));
+  }
+  const fileCount = n => Array.isArray(n.files) ? n.files.length : 0;
+  const noteText = n => str(n.text) || (fileCount(n) ? `${fileCount(n)} file${fileCount(n) > 1 ? 's' : ''}` : '');
+  function threadLog(th, ph){
+    const rows = [];
+    for (const m of th.notes) {
+      rows.push({ at: str(m.created), you: true, text: `${noteKind(m)}${noteText(m) ? ': ' + noteText(m) : ''}` });
+      const log = Array.isArray(m.log) ? m.log.filter(x => x && x.text) : [];
+      for (const x of log) if (!/^note sent/i.test(str(x.text))) rows.push({ at: str(x.at), text: str(x.text) });
+      if (m.status === 'picked_up' && !log.some(x => /picked/i.test(str(x.text)))) rows.push({ at: str(m.picked_up || m.created), text: 'The Manager picked it up.' });
+    }
+    if (ph.job && ph.job.updated) rows.push({ at: str(ph.job.updated), text: ph.stop ? 'Job cancelled.' : `Job now at ${ph.p.name}: ${ph.paused ? ph.p.what : str(ph.job.note) || ph.p.what}` });
+    rows.sort((a, b) => (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0));
+    return rows;
+  }
+  function threadPhase(th){
+    const n = th.last, job = n.task_id ? jobs.find(j => j.id === n.task_id) : null;
+    if (!job || n.status === 'picked_up') return notePhase(n);
+    const ph = notePhase({ ...n, status:'picked_up' });
+    return { ...ph, you:false, pending:true };
+  }
+  function threadParts(th){
+    const ph = threadPhase(th), rows = threadLog(th, ph);
+    const track = h('div', { class:'track', id:'thrTrack' },
+      h('div', { class:'track-now' }, h('strong', null, ph.p.name), h('span', null, phaseLine(ph, th.last).split(' · ').slice(1).join(' · '))),
+      progBar(ph, true),
+      h('div', { class:'bar-lbl', 'aria-hidden':'true' }, NOTE_PHASES.map((p, k) => h('span', { class: k === ph.i ? 'cur' : null }, p.name))));
+    const log = h('ol', { class:'log', id:'thrLog', 'aria-label':'Messages and progress' },
+      rows.map(r => h('li', { class: r.you ? 'you' : null }, h('time', null, hhmm(r.at)), h('span', null, r.you ? 'YOU > ' + r.text : r.text))),
       ph.done || ph.stop ? null : h('li', { class:'cursor' }, h('time', null, '  >'), h('span', null, '_')));
-    openSheet(clip(str(n.text) || noteKind(n), 90), 'Your note · ' + noteKind(n),
-      h('div', { class:'track' },
-        h('div', { class:'track-now' }, h('strong', null, ph.p.name), h('span', null, phaseLine(ph, n).split(' · ').slice(1).join(' · '))),
-        progBar(ph, true),
-        h('div', { class:'bar-lbl', 'aria-hidden':'true' }, NOTE_PHASES.map((p, k) => h('span', { class: k === ph.i ? 'cur' : null }, p.name)))),
-      log,
-      ph.job ? h('button', { class:'btn ghost', type:'button', onclick:() => openJob(ph.job.id) }, 'Open the job') : null);
-    sheetNote = id;
-    requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    return { ph, track, log };
+  }
+  // send an edit or comment that continues the same job (or the same request, before it has a job)
+  async function sendToThread(job, parent, text, files){
+    const ok = await addNote({ kind:'changes', task_id: job ? job.id : null, reply_to: job ? null : parent.id, text, files });
+    if (ok && job && OPEN(job) && canWrite !== false) {
+      const now = new Date().toISOString();
+      try { await db.collection('jobs').doc(job.id).update({ waiting_on:'Manager', changes_at: now, note: 'Edit sent: ' + (clip(text, 90) || 'see the attached files'), updated: now }); } catch (e) {}
+    }
+    return ok;
+  }
+  function replyBlock(job, parent, idBase){
+    const ta = h('textarea', { id: idBase, placeholder: job ? 'An edit or a comment for this job. The team continues the same job.' : 'Add to this request.' });
+    const msg = h('span', { class:'eyebrow', role:'status' });
+    const picker = attachPicker(idBase);
+    let busy = false;
+    const send = async () => {
+      if (busy) return;
+      if (!ta.value.trim() && !picker.files.length) { msg.textContent = 'Write the edit, or attach a file'; ta.focus(); return; }
+      busy = true;
+      try {
+        const files = picker.files.length ? await uploadAll(picker.files, msg) : [];
+        msg.textContent = 'Sending…';
+        const ok = await sendToThread(job, parent, ta.value.trim(), files);
+        msg.textContent = ok ? 'Sent. Added to this job.' : 'Could not send. Try again.';
+        if (ok) { ta.value = ''; picker.clear(); }
+      } catch (e) { msg.textContent = uploadError(e); }
+      busy = false;
+    };
+    return h('div', { class:'decide' },
+      h('div', { class:'eyebrow' }, job ? 'Edit or comment on this job' : 'Add to this request'), ta, picker.chips,
+      h('div', { class:'row' }, h('button', { class:'btn', type:'button', onclick: send }, 'Send'), picker.btn, picker.input, msg));
+  }
+  function openThread(key, refresh){
+    const th = threads().find(x => x.key === key); if (!th) return;
+    const parts = threadParts(th);
+    if (refresh) {   // live update: refresh progress and messages, never the box you are typing in
+      const a = document.getElementById('thrTrack'), b = document.getElementById('thrLog');
+      if (a && b) { a.replaceWith(parts.track); b.replaceWith(parts.log); parts.log.scrollTop = parts.log.scrollHeight; return; }
+    }
+    const job = parts.ph.job;
+    const allFiles = th.notes.flatMap(m => Array.isArray(m.files) ? m.files : []);
+    openSheet(job ? str(job.title) || job.id : clip(noteText(th.first) || noteKind(th.first), 90),
+      (job ? str(job.client) + ' · ' : '') + (th.notes.length > 1 ? `${th.notes.length} messages` : 'Your note · ' + noteKind(th.first)),
+      parts.track, parts.log, attachmentLinks(allFiles),
+      db && canWrite !== false && !parts.ph.stop ? replyBlock(job, th.first, 'thr') : null,
+      job ? h('button', { class:'btn ghost', type:'button', onclick:() => openJob(job.id) }, 'Open the job') : null);
+    sheetNote = key;
+    requestAnimationFrame(() => { parts.log.scrollTop = parts.log.scrollHeight; });
   }
   function renderNotes(){
-    document.getElementById('sent').replaceChildren(...notes.filter(n => !CONTROL_KINDS.has(n.kind)).slice(0, 5).map(n => {
-      const kind = noteKind(n), ph = notePhase(n);
-      const nFiles = Array.isArray(n.files) ? n.files.length : 0;
+    document.getElementById('sent').replaceChildren(...threads().slice(0, 6).map(th => {
+      const n = th.last, ph = threadPhase(th), job = ph.job, many = th.notes.length > 1;
       const pill = ph.you ? 'needs' : ph.done ? 's-done' : ph.stop ? 's-blocked' : ph.paused ? 's-paused' : ph.i === 0 ? 's-new' : 's-working';
+      const title = job ? (str(job.title) || job.id) : (noteText(th.first) || noteKind(th.first));
       return h('li', { class:'note' },
-        h('button', { class:'note-btn', type:'button', onclick:() => openNote(n.id), 'aria-label':'See progress of this note' },
-          h('span', { class:'txt' }, n.text ? str(n.text) : (nFiles ? `${nFiles} file${nFiles > 1 ? 's' : ''}` : kind)),
+        h('button', { class:'note-btn', type:'button', onclick:() => openThread(th.key), 'aria-label':'See this job\u2019s messages and progress' },
+          h('span', { class:'txt' }, title),
           h('span', { class:'pill ' + pill }, ph.you ? 'Your OK' : ph.p.name),
           h('span', { class:'prog' }, progBar(ph), h('span', { class:'lbl' }, phaseLine(ph, n))),
-          h('span', { class:'meta' }, [kind, ph.job ? str(ph.job.title) : null, ago(n.created)].filter(Boolean).join(' · '))),
+          h('span', { class:'meta' }, [many ? `${th.notes.length} messages` : null,
+            job || many ? `${many ? 'Last: ' : ''}${noteKind(n)}${noteText(n) ? ' \u2014 ' + clip(noteText(n), 60) : ''}` : noteKind(n), ago(n.created)].filter(Boolean).join(' · '))),
         attachmentLinks(n.files));
     }));
-    if (sheetNote && document.getElementById('sheet').open) openNote(sheetNote);
+    if (sheetNote && document.getElementById('sheet').open) openThread(sheetNote, true);
   }
   // ---------- queue panel: move jobs up and down ----------
   let qBusy = false;
@@ -1181,6 +1270,7 @@ dialog.viewer::backdrop{background:#14100D}
         h('button', { class:'btn ghost sm', type:'button', onclick:() => openViewer(files, 0) }, 'View all')) : null,
       files.length ? h('div', { class:'files' }, files.map((f, i) => h('button', { type:'button', onclick:() => openViewer(files, i), 'aria-label':`View ${f.label || 'image'}` }, h('img', { src:f.url, alt:'', loading:'lazy' }), f.label))) : null,
       j.waiting_on === 'Waseem' && canWrite !== false && db ? decisionBlock(j) : null,
+      j.waiting_on !== 'Waseem' && j.stage !== 'cancelled' && canWrite !== false && db ? replyBlock(j, null, 'jobEdit') : null,
       OPEN(j) && canWrite !== false && db ? controlBlock(j) : null);
   }
   function controlBlock(j){
@@ -1345,7 +1435,7 @@ dialog.viewer::backdrop{background:#14100D}
   async function addNote(n){
     if (!db) return false;
     try {
-      await db.collection('inbox').add({ kind: n.kind || 'request', task_id: n.task_id || null, text: n.text || '', files: n.files || [], status:'new', created: new Date().toISOString() });
+      await db.collection('inbox').add({ kind: n.kind || 'request', task_id: n.task_id || null, reply_to: n.reply_to || null, text: n.text || '', files: n.files || [], status:'new', created: new Date().toISOString() });
       return true;
     } catch (e) {
       if (e && e.code === 'invalid_argument') { canWrite = false; lockCompose(); }

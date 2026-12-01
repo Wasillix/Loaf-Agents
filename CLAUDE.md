@@ -32,6 +32,7 @@ Delegate with the Agent tool, using `subagent_type` set to the agent's name. In 
 | `strategist` | Loaf / Strategy | The angle before the making: pitches, proposals, campaign routes, content calendars, competitor and market checks. Writes `strategy.md`, and decks via the pptx skill. |
 | `video-editor` | Loaf / Motion | Reels and promos: edits existing footage with the video-edit skill (cuts, EN/AR captions, motion graphics), or writes shot lists and Seedance/Higgsfield prompts for footage that doesn't exist yet. |
 | `publisher` | Loaf / Media | Gets approved work out: a publish pack per platform (final caption, sizes, alt text, Beirut schedule), the content calendar, and posting or scheduling through connected accounts, **only** with Waseem's explicit yes. Logs what went live. |
+| `project-manager` | Loaf / Agents | Not a subagent: the scheduled task `loaf-office-inbox` (every 3 minutes, 08:00–23:59, while the Claude app is open, Auto mode). Picks up office notes, finds stuck jobs, restarts them, and moves the queue on past anything it can't fix. |
 
 Templates in `specs/templates/`: `diwan_offers` (any Diwan offer, following the playbook), `weekly_offer_post` (a single offer post for other clients), `pitch`, `reel`, `publish`. When a job needs the Strategist, run it before the Copywriter and Designer; its "For the Copywriter / Designer" section feeds their work.
 
@@ -87,7 +88,8 @@ It reads a small data store, which you write with the `ArtifactData` tool (load 
   - **Pause**: finish the current agent's step, then hold. Set the job's agents to `waiting`. On `resume`, pick it up where it stopped.
   - **Priority**: if another job is mid-run, finish that agent's current step, then switch to the pushed job.
   - Mark these notes `picked_up` like any other. Your job writes are pinned with `if_version`, so a write that fails because Waseem pressed a button means re-read the job and follow it.
-- **Automatic check**: the scheduled task `loaf-office-inbox` (every 5 minutes, 08:00–23:59, while the Claude app is open; saved in Auto mode) runs a Manager session that picks up new notes and restarts jobs whose `updated` is over 30 minutes old. Keep `updated` fresh on every step so runs don't collide.
+- **Project Manager (automatic check)**: the scheduled task `loaf-office-inbox` runs every 3 minutes (08:00–23:59, while the Claude app is open; Auto mode). Whoever works a job (a PM run or this session) sets `pm_lease_until` = now + 20 min on it and renews it with `updated` at every step, so runs never collide. A job is stuck when it's open, unleased and `updated` is over 10 minutes old: the PM restarts it from the last finished step and counts `pm_restarts`; after 2, it marks the job blocked with a one-line note for Waseem and moves on to the next job. A stuck job never holds up the queue.
+- **Edits stay on their job**: a `changes` note, a note with `task_id`, or a note with `reply_to` (a reply to a request that has no job yet) continues the same job. Never open a new job for an edit or comment; a delivered job reopens as the next rev in the same folder. The page shows one thread per job with a reply box.
 - **Why jobs wait**: the team only works while a Claude session is running in this folder. Background agents stop when the session ends. At session start, after the inbox, look for jobs left at `rise` or `knead` whose agents still say `working`, and restart them in queue order.
 - **Attachments**: a note can carry `files: [{id, name, type, size, wrapped}]`. Collect every file before starting the job, so the agents work from the real material:
   1. Download each file: `Artifact` with `action: "read"`, the office `url` and `path: <id>`. It's saved to the scratchpad, and the result names the local file.
@@ -96,7 +98,7 @@ It reads a small data store, which you write with the `ArtifactData` tool (load 
   Photos larger than 20 MB arrive already converted to JPEG (`converted: true`). Anything over 14 MB that isn't a photo, MP4 or PDF can't be uploaded from the page; Waseem sends a Drive link in the note text instead.
 - **On every stage or agent change**, mirror it:
   - `jobs/<task_id>`: the same fields as status.json, plus `client`, `title`, `is_sample`, and `files: [{label, url}]` once there are visuals.
-  - `agents/<id>` (ids: manager, translator, copywriter, designer, strategist, video-editor, publisher): `{state, task_id, note, updated}`. The `note` is one short line on what they're doing now.
+  - `agents/<id>` (ids: manager, project-manager, translator, copywriter, designer, strategist, video-editor, publisher): `{state, task_id, note, updated}`. The `note` is one short line on what they're doing now.
   - What triggers what in the office:
     - A job at `mix` or `knead` pulls the Manager, the Translator and that job's agents into the Mix room for a briefing.
     - `working` sits the agent at their desk, typing.
