@@ -174,6 +174,7 @@ select{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px
 .log time{color:#F6A41B;white-space:nowrap}
 .log span{overflow-wrap:anywhere}
 .log li.you span{color:#F6A41B}
+.pm-info{margin:0;font-size:14px;line-height:1.45}
 .log .cursor span{animation:pulse 1s steps(2) infinite}
 .roll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .roll button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:var(--panel)}
@@ -451,6 +452,7 @@ dialog.viewer::backdrop{background:#14100D}
       const j = a.task_id ? jobs.find(x => x.id === a.task_id) : null;
       if (j && j.stage === 'cancelled' && ['working','waiting','blocked'].includes(a.state)) agents[id] = { ...a, state:'idle', note:'Job cancelled' };
       else if (j && j.paused && ['working','waiting'].includes(a.state)) agents[id] = { ...a, state:'waiting', note:'Paused' };
+      else if (id === 'project-manager' && a.paused) agents[id] = { ...a, state:'waiting', note:'Paused by you. No automatic checks until you resume.' };
       else agents[id] = a;
     }
   }
@@ -998,7 +1000,7 @@ dialog.viewer::backdrop{background:#14100D}
   }
   // ---------- note tracker: where is the note I sent? ----------
   let sheetNote = null;
-  const CONTROL_KINDS = new Set(['priority','pause','resume','cancel']);   // queue buttons: instructions for the Manager, not notes to track
+  const CONTROL_KINDS = new Set(['priority','pause','resume','cancel','pm_pause','pm_resume']);   // queue buttons: instructions for the Manager, not notes to track
   const noteKind = n => n.kind === 'approve' ? 'Approved' : n.kind === 'changes' ? 'Edit' : 'Request';
   function notePhase(n){
     const job = n.task_id ? jobs.find(j => j.id === n.task_id) : null;
@@ -1251,7 +1253,38 @@ dialog.viewer::backdrop{background:#14100D}
         h('dt', null, 'On'), h('dd', null, job ? str(job.title) : (a.task_id ? str(a.task_id) : 'Nothing right now')),
         h('dt', null, 'Now'), h('dd', null, a.note ? str(a.note) : '—'),
         h('dt', null, 'Updated'), h('dd', null, a.updated ? ago(a.updated) : '—')),
-      job ? h('button', { class:'btn ghost', type:'button', onclick:() => openJob(job.id) }, 'Open the job') : null);
+      job ? h('button', { class:'btn ghost', type:'button', onclick:() => openJob(job.id) }, 'Open the job') : null,
+      r.id === 'project-manager' && db && canWrite !== false ? pmBlock() : null);
+  }
+  // ---------- Project Manager: pause or resume the automatic 3-minute checks ----------
+  function pmBlock(){
+    let paused = !!(rawAgents['project-manager'] || {}).paused, busy = false;
+    const msg = h('span', { class:'eyebrow', role:'status' });
+    const info = h('p', { class:'pm-info' });
+    const btn = h('button', { class:'btn', type:'button' });
+    const paint = () => {
+      btn.textContent = paused ? '▶ Resume checks' : '❚❚ Pause checks';
+      info.textContent = paused
+        ? 'Paused. The Project Manager skips its 3-minute checks. Notes wait until you resume or the Manager is open.'
+        : 'Running. Every 3 minutes, 8am to midnight, it picks up your notes and restarts stuck jobs.';
+    };
+    btn.onclick = async () => {
+      if (busy) return; busy = true; msg.textContent = 'Saving…';
+      const now = new Date().toISOString(), next = !paused;
+      const patch = next
+        ? { paused:true, paused_at: now, state:'waiting', note:'Paused by you', updated: now }
+        : { paused:false, resumed_at: now, state:'idle', note:'Resumed. Next check within 3 minutes.', updated: now };
+      try {
+        const ref = db.collection('agents').doc('project-manager');
+        try { await ref.update(patch); } catch (e) { await ref.set({ task_id:null, ...patch }); }
+        await addNote({ kind: next ? 'pm_pause' : 'pm_resume', text: next ? 'Pause the Project Manager' : 'Resume the Project Manager' });
+        paused = next; paint();
+        msg.textContent = next ? 'Paused. Any check already running finishes its current step.' : 'Resumed.';
+      } catch (e) { msg.textContent = 'Could not save. Try again.'; }
+      busy = false;
+    };
+    paint();
+    return h('div', { class:'decide' }, h('div', { class:'eyebrow' }, 'Automatic checks'), info, h('div', { class:'row' }, btn, msg));
   }
   function openJob(id){
     const j = jobs.find(x => x.id === id); if (!j) return;
