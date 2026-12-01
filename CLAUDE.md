@@ -78,7 +78,17 @@ Waseem watches the team in a live miniature office on claude.ai, usually on his 
 **https://claude.ai/artifact/NUPJtvmNFLrGSddB8fes9r** (source: `office/index.html`).
 It reads a small data store, which you write with the `ArtifactData` tool (load it with ToolSearch if it's deferred). The characters walk based on what you write, so keep it true.
 
-- **At session start**, query `inbox` for `status == "new"`. These are notes Waseem left from his phone: `kind` is `request` (a new job), `changes` (edits to `task_id`), or `approve` (a sign-off on `task_id`). Act on them as if he'd said them in chat, then `update` each one to `status: "picked_up"`.
+- **At session start**, query `inbox` for `status == "new"`. These are notes Waseem left from his phone: `kind` is `request` (a new job), `changes` (edits to `task_id`), or `approve` (a sign-off on `task_id`). Act on them as if he'd said them in chat, then `update` each one to `status: "picked_up"`, with `picked_up` (time), `task_id` (the job it became) and a `log` array of `{at, text}` lines.
+- **Approve / Request changes on the page** also write the job straight away (`waiting_on: "Manager"`, `approved_at` or `changes_at`, a new `note`), so the job leaves Waseem's plate the moment he taps. Several approve notes for one job count as one.
+- **Note tracker**: each sent note shows a loading bar (Sent → Picked up → Mix → Knead → Rise → Bake → Done) and a log screen. The bar follows the linked job's `stage` on its own. Add a `log` line to the note at every stage or agent change, so Waseem can read progress there. For a note with no job, set `phase` (`mix`…`done`) and `progress` (one line) yourself.
+- **Queue controls**: each open job has Push to top, Pause/Resume and Cancel buttons, and the Queue panel has ▲/▼ to move a job (it renumbers `priority` on every open job, top = highest). They write straight to `jobs/<id>` and also leave an inbox note (`kind`: `priority`, `pause`, `resume`, `cancel`) so you see it. When you see one:
+  - **Work order**: open jobs by `priority` (highest first), then the newest. Skip `paused: true` jobs. Never start or continue a job with `stage: "cancelled"`.
+  - **Cancel**: stop that job's running agents (TaskStop), set its agents to `idle`, keep the files made so far, and add a Log line. Don't delete anything.
+  - **Pause**: finish the current agent's step, then hold. Set the job's agents to `waiting`. On `resume`, pick it up where it stopped.
+  - **Priority**: if another job is mid-run, finish that agent's current step, then switch to the pushed job.
+  - Mark these notes `picked_up` like any other. Your job writes are pinned with `if_version`, so a write that fails because Waseem pressed a button means re-read the job and follow it.
+- **Automatic check**: the scheduled task `loaf-office-inbox` (every 5 minutes, 08:00–23:59, while the Claude app is open; saved in Auto mode) runs a Manager session that picks up new notes and restarts jobs whose `updated` is over 30 minutes old. Keep `updated` fresh on every step so runs don't collide.
+- **Why jobs wait**: the team only works while a Claude session is running in this folder. Background agents stop when the session ends. At session start, after the inbox, look for jobs left at `rise` or `knead` whose agents still say `working`, and restart them in queue order.
 - **Attachments**: a note can carry `files: [{id, name, type, size, wrapped}]`. Collect every file before starting the job, so the agents work from the real material:
   1. Download each file: `Artifact` with `action: "read"`, the office `url` and `path: <id>`. It's saved to the scratchpad, and the result names the local file.
   2. Run `node tools/unwrap.mjs <that file> jobs/<task_id>/inputs "<name>"`. This restores packed files (Word, PowerPoint, Excel, ZIP, HEIC, MOV) to the original and gives every file its real name.
@@ -93,7 +103,7 @@ It reads a small data store, which you write with the `ArtifactData` tool (load 
     - Flipping an agent to `done` while the next agent is `working` makes them walk the work over.
     - `blocked` sends them to the Manager's office.
     - `stage: "bake"` with `waiting_on: "Waseem"` puts the job on the Ready shelf with Approve and Request changes buttons.
-- **Visuals**: upload approved-for-review PNGs with the `Artifact` tool (`asset: true`, `url` above, `file_paths`). Put each returned `url` in the job's `files`.
+- **Visuals**: upload approved-for-review PNGs with the `Artifact` tool (`asset: true`, `url` above, `file_paths`). Put each returned `url` in the job's `files`. Upload every page, not a sample, with a contact sheet first and short labels ("02 · Dairy 1/4"): Waseem views them in the page's built-in viewer.
 - Always pin writes with `if_version` (read the doc first). Batch the job and agent writes into one call.
 - When a job is delivered, set `stage: "done"` and return its agents to `idle`.
 
